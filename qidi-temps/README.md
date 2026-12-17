@@ -1,50 +1,31 @@
-# How to setup OBS Studio with live temperature reporting on a Qidi - see the jpg for an example.
+# Qidi temperature dashboard
 
-![QidiTemps](https://github.com/user-attachments/assets/934ac6c8-f1c0-49f2-95ad-e5aa604acede)
+A small web page showing a Qidi printer's extruder, bed and chamber temperatures plus print progress, read live from Moonraker. It is made to sit in OBS Studio as a Browser source.
 
-## 1) Download req.txt, app.py and the templates directory to your machine.
+![The Qidi temperature dashboard](https://github.com/user-attachments/assets/934ac6c8-f1c0-49f2-95ad-e5aa604acede)
 
-## 1a) Adjust the IP address in app.py to be the IP address of your Qidi here: MOONRAKER_API_URL = "http://(your ip without brackets):7125/printer/objects/query"
+## Running it from the launcher
 
-## 2) Install Python 3 (https://www.python.org); ensure you add the PYTHONPATH on windows during install.
+Most people never run this folder by hand. Add or edit the printer in the launcher's **Manage printers / tools** dialog, then press **Start** on its card; the launcher passes the Moonraker address and the dashboard port in. See the main [`README.md`](../README.md).
 
-## 3) Install pip for python
+## Running it on its own
 
-```curl https://bootstrap.pypa.io/get-pip.py -o get-pip.py```
+The dashboard imports the shared Moonraker modules at the repository root, so run it from a full checkout with the shared `venv` set up as the main README describes. From the repository root:
 
-## 4) Install virtualenv
-
-```python -m pip install virtualenv```
-
-```python -m virtualenv venv```
-
-```venv\scripts\activate```
-
-```python -m pip install --upgrade pip```
-
-```python -m pip install -r req.txt```
-
-```python app.py```
-
-## 5) As a test go to 127.0.0.1:5001 in your browser; you should see the temps at the bottom live for your Qidi.
-
-## 6) Launch OBS Studio (https://obsproject.com/)
-
-## 7) Add a scene.
-
-## Add a browser source and call it something like 'QidiTemps'
-
-## In the browser source untick local file and define the URL as 127.0.0.1:5001
-
-# What if you want to do this on boot?
-
-## Hit Windows key + R, then type ```shell:startup```
-
-## Add a QidiTemps.bat file (edit in notepad or notepad++ for example) like this: 
-
-```@echo off
-cd <path to your qidi temps directory where you downloaded my files above>
-call venv\Scripts\activate
-python app.py
+```powershell
+.\venv\Scripts\python.exe qidi-temps\app.py --moonraker-url http://<printer-address>:7125/printer/objects/query
 ```
 
+The Moonraker address is taken from the first of these that is set: `--moonraker-url`, the `MOONRAKER_API_URL` environment variable (which the launcher sets) or a `config.json` in this folder holding a `moonraker_url` value. With none of them set the dashboard says so and stops; there is no built-in address.
+
+Run on its own, it serves on port 5001; pass `--port` to choose another, which is how several dashboards run side by side. Open `http://127.0.0.1:5001/` in a browser to check it.
+
+## Showing it in OBS Studio
+
+1. Add a **Browser** source to your scene and call it something like `QidiTemps`.
+2. Untick **Local file** and set the URL to the dashboard's address, such as `http://127.0.0.1:5001/`.
+3. Size and position it as you like.
+
+## Changing the sensors
+
+The sensors shown are listed in `TEMPERATURE_SENSORS` in [`app.py`](app.py), with a matching element for each in [`templates/index.html`](templates/index.html). [`SETUP_NEW_PRINTER.md`](../SETUP_NEW_PRINTER.md) walks through adding and removing them.

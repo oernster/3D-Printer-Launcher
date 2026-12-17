@@ -119,12 +119,11 @@ These instructions assume Windows 10/11 and PowerShell.
    pip install -r requirements-dev.txt
    ```
 
-   `requirements.txt` names the five packages the project imports (`PySide6`,
-   `Flask`, `waitress`, `aiohttp`, `paramiko`) at floors rather than pins,
-   leaving their transitive dependencies to pip. `requirements-dev.txt` holds the
-   verification tooling (`black`, `flake8`, `ruff`, `pytest`) described in
-   section 1.2 plus `Nuitka` for packaging. Nuitka pulls in `ordered-set` and
-   `zstandard` itself, so neither needs installing by hand.
+   `requirements.txt` pins every package of a working environment to an exact
+   version, transitive dependencies included: the five the project imports
+   (`PySide6`, `Flask`, `waitress`, `aiohttp`, `paramiko`) plus the tooling.
+   `requirements-dev.txt` names the verification tooling (`black`, `flake8`,
+   `ruff`, `pytest`) described in section 1.2 plus `Nuitka` for packaging.
 
 The dashboards are Flask apps served by a production WSGI server (Waitress), so
 there is no Flask development server involved at runtime.

@@ -12,9 +12,9 @@ This is a small project (roughly 3,400 lines across nineteen modules, plus a
 test suite). It has a `VERSION` file read by both the application and the build
 scripts, a `pytest` suite covering the configuration and Moonraker logic, an
 offscreen smoke test over the Qt layer, a structural size rule, a
-`requirements.txt` that names the five packages the code imports rather than a
-frozen snapshot of one machine, plus a GitHub Actions workflow that runs the
-whole gate on every push and pull request.
+`requirements.txt` pinning a working environment to exact versions, plus a
+GitHub Actions workflow that runs the whole gate on every push and pull
+request.
 
 **There is no open technical debt.** The two sections below are the standing
 record of what was weighed and deliberately left alone, so the same ground is

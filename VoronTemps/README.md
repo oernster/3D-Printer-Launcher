@@ -1,55 +1,31 @@
-# How to setup OBS Studio with live temperature reporting on a Voron - see the jpg for an example.
-![Screenshot 2025-03-11 185106](https://github.com/user-attachments/assets/17ea60ee-63de-4779-b2b6-43881c3798af)
+# Voron / Klipper temperature dashboard
 
-## 1) Download req.txt, app.py and the templates directory to your machine.
+A small web page showing a Klipper printer's temperatures, part-cooling fan speed and print progress, read live from Moonraker. It is made to sit in OBS Studio as a Browser source.
 
-## 1a) Adjust the IP address in app.py to be the IP address of your Qidi here: MOONRAKER_API_URL = "http://(your ip without angled brackets):7125/printer/objects/query"
+![The Voron temperature dashboard](https://github.com/user-attachments/assets/17ea60ee-63de-4779-b2b6-43881c3798af)
 
-## 2) Install Python 3 (https://www.python.org); ensure you add the PYTHONPATH on windows during install.
+## Running it from the launcher
 
-## 3) Install pip for python
+Most people never run this folder by hand. Add or edit the printer in the launcher's **Manage printers / tools** dialog, then press **Start** on its card; the launcher passes the Moonraker address and the dashboard port in. The same folder serves any number of Klipper printers, one card each with its own dashboard port. See the main [`README.md`](../README.md).
 
-```curl https://bootstrap.pypa.io/get-pip.py -o get-pip.py```
+## Running it on its own
 
-## 4) Install virtualenv
+The dashboard imports the shared Moonraker modules at the repository root, so run it from a full checkout with the shared `venv` set up as the main README describes. From the repository root:
 
-```python -m pip install virtualenv```
-
-```python -m virtualenv venv```
-
-```venv\scripts\activate```
-
-```python -m pip install --upgrade pip```
-
-```python -m pip install -r req.txt```
-
-```python app.py```
-
-## 5) As a test go to 127.0.0.1:5000 in your browser; you should see the temps at the bottom live for your Voron/Klipper printer.
-
-## 6) Launch OBS Studio (https://obsproject.com/)
-
-## 7) Add a scene.
-
-## Add a browser source and call it something like 'VoronTridentTemps'
-
-## In the browser source untick local file and define the URL as 127.0.0.1:5001
-
-
-# Customisations: Study app.py; my setup will be different from yours.
-## Specifically, extruder, heater_bed and temperature_fan variables are defined in TEMPERATURE_SENSORS.
-## TEMPERATURE_SENSOR_VARIABLES defines your temperature_sensor variables from printer.cfg.
-
-# What if you want to do this on boot?
-
-## Hit Windows key + R, then type ```shell:startup```
-
-## Add a VoronTemps.bat file (edit in notepad or notepad++ for example) like this: 
-
-```@echo off
-cd <path to your Voron temps directory where you downloaded my files above>
-call venv\Scripts\activate
-python app.py
+```powershell
+.\venv\Scripts\python.exe VoronTemps\app.py --moonraker-url http://<printer-address>:7125/printer/objects/query
 ```
 
-# Multiple printers: Create multiple virtual environments and choose a different port in app.py instead of 5001 for each printer.
+The Moonraker address is taken from the first of these that is set: `--moonraker-url`, the `MOONRAKER_API_URL` environment variable (which the launcher sets) or a `config.json` in this folder holding a `moonraker_url` value. With none of them set the dashboard says so and stops; there is no built-in address.
+
+Run on its own, it serves on port 5000; pass `--port` to choose another, which is how several dashboards run side by side. Open `http://127.0.0.1:5000/` in a browser to check it.
+
+## Showing it in OBS Studio
+
+1. Add a **Browser** source to your scene and call it something like `VoronTridentTemps`.
+2. Untick **Local file** and set the URL to the dashboard's address, such as `http://127.0.0.1:5000/`.
+3. Size and position it as you like.
+
+## Changing the sensors
+
+The sensors are listed in [`fetcher.py`](fetcher.py): `TEMPERATURE_SENSORS` holds standard Klipper objects such as `extruder` and `heater_bed`, while `TEMPERATURE_SENSOR_NAMES` holds the names of your own `[temperature_sensor ...]` sections from `printer.cfg`. The ones listed are the author's own, so yours will differ. Each needs a matching element in [`templates/index.html`](templates/index.html); [`SETUP_NEW_PRINTER.md`](../SETUP_NEW_PRINTER.md) walks through it.

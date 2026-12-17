@@ -9,7 +9,7 @@ It applies to:
 
 - Qidi temps: [`qidi-temps/app.py`](qidi-temps/app.py) and
   [`qidi-temps/templates/index.html`](qidi-temps/templates/index.html)
-- Voron / Klipper temps: [`VoronTemps/app.py`](VoronTemps/app.py) and
+- Voron / Klipper temps: [`VoronTemps/fetcher.py`](VoronTemps/fetcher.py) and
   [`VoronTemps/templates/index.html`](VoronTemps/templates/index.html)
 - Qidi webcam restart helper: [`qidiwebcamdrestart/webcamdrestart.py`](qidiwebcamdrestart/webcamdrestart.py)
 
@@ -90,26 +90,16 @@ with `temperature_sensor`, `heater_`, `extruder`, `temperature_fan`, etc.
 
 ## 2. Qidi temps: configuring sensors
 
-Backend: `qidi-temps/app.PrinterDataService` in [`qidi-temps/app.py`](qidi-temps/app.py)
+Backend: the `TEMPERATURE_SENSORS` tuple near the top of
+[`qidi-temps/app.py`](qidi-temps/app.py), which `PrinterDataService` turns into
+its Moonraker query:
 
 ```python
-class PrinterDataService:
-    """Service for fetching and processing printer data"""
-
-    def __init__(self, api_client: APIClient):
-        self.api_client = api_client
-
-        # Define temperature sensors configuration
-        self.temperature_sensors = [
-            SensorConfig("extruder", ["temperature", "target"], "Extruder"),
-            SensorConfig("heater_bed", ["temperature", "target"], "Bed"),
-            SensorConfig("heater_generic chamber", ["temperature"], "Chamber"),
-        ]
-
-        # Build the sensors query object
-        self.sensors_query = {
-            sensor.name: sensor.attributes for sensor in self.temperature_sensors
-        }
+TEMPERATURE_SENSORS: tuple[SensorConfig, ...] = (
+    SensorConfig("extruder", ["temperature", "target"], "Extruder"),
+    SensorConfig("heater_bed", ["temperature", "target"], "Bed"),
+    SensorConfig("heater_generic chamber", ["temperature"], "Chamber"),
+)
 ```
 
 Key points:
@@ -145,20 +135,23 @@ The keys in `temperatureElements` **must match** the JSON keys from Python.
 
 ### Removing sensors you don't have (Qidi)
 
-If you don't have a sensor listed in `self.temperature_sensors`, just delete
-that line from the list in [`qidi-temps/app.py`](qidi-temps/app.py). For example,
+If you don't have a sensor listed in `TEMPERATURE_SENSORS`, just delete
+that line from the tuple in [`qidi-temps/app.py`](qidi-temps/app.py). For example,
 if you do not have a chamber sensor, remove the `heater_generic chamber` entry.
 
 ### Adding a new sensor (Qidi example)
 
 Say your Qidi has a `heater_generic enclosure` sensor you want to show.
 
-1. **Python: add the sensor config** in
-   `PrinterDataService.__init__` in [`qidi-temps/app.py`](qidi-temps/app.py):
+1. **Python: add the sensor config** to `TEMPERATURE_SENSORS` in
+   [`qidi-temps/app.py`](qidi-temps/app.py):
 
    ```python
-   self.temperature_sensors.append(
-       SensorConfig("heater_generic enclosure", ["temperature"], "Enclosure")
+   TEMPERATURE_SENSORS: tuple[SensorConfig, ...] = (
+       SensorConfig("extruder", ["temperature", "target"], "Extruder"),
+       SensorConfig("heater_bed", ["temperature", "target"], "Bed"),
+       SensorConfig("heater_generic chamber", ["temperature"], "Chamber"),
+       SensorConfig("heater_generic enclosure", ["temperature"], "Enclosure"),
    )
    ```
 
@@ -233,22 +226,22 @@ names.
 1. **`[temperature_sensor NAME]`**
    - Moonraker object name becomes: `temperature_sensor NAME`
    - In this repo's Voron dashboard, you add **only the `NAME` part** into the
-     Python list `temperature_sensor_variables`.
+     Python list `TEMPERATURE_SENSOR_NAMES`.
    - Example: if your config contains `[temperature_sensor Chamber]`, add
-     `"Chamber"` to `temperature_sensor_variables` in
-     [`VoronTemps/app.py`](VoronTemps/app.py).
+     `"Chamber"` to `TEMPERATURE_SENSOR_NAMES` in
+     [`VoronTemps/fetcher.py`](VoronTemps/fetcher.py).
 
 2. **`[heater_generic NAME]`**
    - Moonraker object name becomes: `heater_generic NAME`
    - If you want to show this in the Voron dashboard, add the full object name
-     string (including the `heater_generic ` prefix) to the `temperature_sensors`
-     dict in [`VoronTemps/app.py`](VoronTemps/app.py).
+     string (including the `heater_generic ` prefix) to the `TEMPERATURE_SENSORS`
+     dict in [`VoronTemps/fetcher.py`](VoronTemps/fetcher.py).
    - Example: `[heater_generic chamber]` → add
      `"heater_generic chamber": ["temperature", "target"]` (or `"temperature"` only).
 
 3. **`[temperature_fan NAME]`**
    - Moonraker object name becomes: `temperature_fan NAME`
-   - Add that full string to `temperature_sensors` if you want to show it.
+   - Add that full string to `TEMPERATURE_SENSORS` if you want to show it.
    - Example: `[temperature_fan MCU_Fans]` → `"temperature_fan MCU_Fans": ["temperature"]`
 
 ### Step 4: Decide what you actually want to display
@@ -265,8 +258,8 @@ Everything else (electronics bay, Pi, toolhead board, etc.) is optional.
 The Voron dashboard has **two places** you may need to update:
 
 1. **Python backend** (what data is requested):
-   - Edit `temperature_sensors` and/or `temperature_sensor_variables` in
-     [`VoronTemps/app.py`](VoronTemps/app.py).
+   - Edit `TEMPERATURE_SENSORS` and/or `TEMPERATURE_SENSOR_NAMES` in
+     [`VoronTemps/fetcher.py`](VoronTemps/fetcher.py).
 
 2. **HTML/JS overlay** (what is drawn on screen):
    - Add/remove the matching visual blocks and the JavaScript mapping in
@@ -275,54 +268,59 @@ The Voron dashboard has **two places** you may need to update:
 If you only change Python but not the HTML, the new value may be available in
 `/temperatures` but won't appear on the overlay until you add an element for it.
 
-Backend: `VoronTemps/app.PrinterDataFetcher` in [`VoronTemps/app.py`](VoronTemps/app.py)
+Backend: the two lists at the top of
+[`VoronTemps/fetcher.py`](VoronTemps/fetcher.py), read by `PrinterDataFetcher`
+in the same file:
 
 ```python
-class PrinterDataFetcher:
-    def __init__(self, api_url):
-        self.api_url = api_url
-        self.temperature_sensors = {
-            "extruder": ["temperature", "target"],
-            "heater_bed": ["temperature", "target"],
-            "temperature_fan MCU_Fans": ["temperature"],
-        }
-        self.temperature_sensor_variables = [
-            "CHAMBER",
-            "Internals",
-            "NucBox",
-            "NH36",
-            "Cartographer",
-        ]
+TEMPERATURE_SENSORS: dict[str, list[str]] = {
+    "extruder": ["temperature", "target"],
+    "heater_bed": ["temperature", "target"],
+    "temperature_fan MCU_Fans": ["temperature"],
+}
+
+TEMPERATURE_SENSOR_NAMES: list[str] = [
+    "CHAMBER",
+    "Internals",
+    "NucBox",
+    "NH36",
+    "Cartographer",
+]
 ```
 
 There are **two groups** here:
 
-1. `temperature_sensors`: "standard" Moonraker objects (`extruder`,
+1. `TEMPERATURE_SENSORS`: "standard" Moonraker objects (`extruder`,
    `heater_bed`, `temperature_fan MCU_Fans`, etc.).
-2. `temperature_sensor_variables`: names of Klipper `temperature_sensor`
+2. `TEMPERATURE_SENSOR_NAMES`: names of Klipper `temperature_sensor`
    objects you have defined in your `printer.cfg`, such as `temperature_sensor
    CHAMBER`.
 
-Within `fetch_temperature_data()`
-([`VoronTemps/app.py`](VoronTemps/app.py)):
+`PrinterDataFetcher.fetch_temperature_data()` turns them into JSON keys:
 
 ```python
-for sensor, attributes in self.temperature_sensors.items():
-    sensor_data = sensors_data.get(sensor, {})
-    display_name = "MCU" if sensor == "temperature_fan MCU_Fans" else sensor.title().replace("_", " ")
-    temperatures[display_name] = {attr: sensor_data.get(attr, "N/A") for attr in attributes}
+for sensor_key, attributes in TEMPERATURE_SENSORS.items():
+    sensor_data = sensors_data.get(sensor_key, {})
+    temperatures[_display_name(sensor_key)] = {
+        attr: sensor_data.get(attr, MISSING_READING) for attr in attributes
+    }
 
 ...
 
-for sensor in self.temperature_sensor_variables:
-    sensor_key = f"temperature_sensor {sensor}"
-    temperature = sensor_variables_data.get(sensor_key, {}).get("temperature", "N/A")
-    temperatures[sensor] = {"temperature": temperature, "target": "N/A"}
+for name in TEMPERATURE_SENSOR_NAMES:
+    reading = variables_data.get(f"temperature_sensor {name}", {})
+    temperatures[name] = {
+        "temperature": reading.get("temperature", MISSING_READING),
+        "target": MISSING_READING,
+    }
 ```
+
+`_display_name()` title-cases the object name, except that
+`temperature_fan MCU_Fans` is shown as `MCU`.
 
 - Standard sensors become JSON keys like `"Extruder"`, `"Heater Bed"`,
   `"MCU"`.
-- `temperature_sensor_variables` become keys exactly matching the names in that
+- `TEMPERATURE_SENSOR_NAMES` become keys exactly matching the names in that
   list (e.g. `"CHAMBER"`, `"Internals"`).
 
 Frontend: [`VoronTemps/templates/index.html`](VoronTemps/templates/index.html)
@@ -355,12 +353,12 @@ won't break but those sensors will show as `N/A` (or appear blank).
 
 If you want a minimal dashboard that works for most Klipper printers:
 
-1. Keep only this in `temperature_sensors`:
+1. Keep only this in `TEMPERATURE_SENSORS`:
    - `extruder`
    - `heater_bed`
 2. Remove `temperature_fan MCU_Fans` unless you *know* you have a
    `temperature_fan` object with that exact name.
-3. Empty `temperature_sensor_variables` unless you have custom
+3. Empty `TEMPERATURE_SENSOR_NAMES` unless you have custom
    `[temperature_sensor ...]` sections in your `printer.cfg`.
 
 That gives you a reliable "Extruder + Bed" overlay.
@@ -369,11 +367,11 @@ That gives you a reliable "Extruder + Bed" overlay.
 
 You can add extra temperatures in two different ways:
 
-1. **Standard Moonraker objects** (edit `temperature_sensors`)
+1. **Standard Moonraker objects** (edit `TEMPERATURE_SENSORS`)
    - Examples you might have: `temperature_fan`, `heater_generic`, etc.
    - Use the exact object names you found in section 1.1.
 
-2. **Your own Klipper temperature sensors** (edit `temperature_sensor_variables`)
+2. **Your own Klipper temperature sensors** (edit `TEMPERATURE_SENSOR_NAMES`)
    - These come from your `printer.cfg` sections like:
      `[temperature_sensor Chamber]`
    - In this case, add just the name part (example: `Chamber`) to the list.
@@ -415,10 +413,10 @@ sensor_pin: ...
 ```
 
 1. **Python: add `Toolhead` to the variables list** in
-   [`VoronTemps/app.py`](VoronTemps/app.py):
+   [`VoronTemps/fetcher.py`](VoronTemps/fetcher.py):
 
    ```python
-   self.temperature_sensor_variables = [
+   TEMPERATURE_SENSOR_NAMES: list[str] = [
        "CHAMBER",
        "Internals",
        "NucBox",
@@ -462,7 +460,7 @@ single bar in the HTML.
 - Qidi backend:
   `PrinterDataService.get_progress()` in [`qidi-temps/app.py`](qidi-temps/app.py)
 - Voron backend:
-  `PrinterDataFetcher.fetch_progress_data()` in [`VoronTemps/app.py`](VoronTemps/app.py)
+  `PrinterDataFetcher.fetch_progress_data()` in [`VoronTemps/fetcher.py`](VoronTemps/fetcher.py)
 
 The frontends consume this via:
 
@@ -474,7 +472,7 @@ The frontends consume this via:
   [`VoronTemps/templates/index.html`](VoronTemps/templates/index.html).
 
 On Voron there is an additional `/fan` endpoint exposed by
-`PrinterDataFetcher.fetch_fan_data()` in [`VoronTemps/app.py`](VoronTemps/app.py) and consumed by
+`PrinterDataFetcher.fetch_fan_data()` in [`VoronTemps/fetcher.py`](VoronTemps/fetcher.py) and consumed by
 `DashboardUIManager.updateFanSpeed()` in
 [`VoronTemps/templates/index.html`](VoronTemps/templates/index.html). To
 show more fans, you would extend both the Python payload and the JS UI in the
@@ -523,8 +521,8 @@ If you want a completely separate overlay (e.g. for a second Voron):
     - Rename the Flask app/module if desired.
     - Update `MOONRAKER_API_URL` or `config.json` / `--moonraker-url` settings
       to point at the new printer.
-   - Tweak `temperature_sensors` / `temperature_sensor_variables` (Voron) or
-     `temperature_sensors` (Qidi) as described above.
+   - Tweak `TEMPERATURE_SENSORS` / `TEMPERATURE_SENSOR_NAMES` (Voron) or
+     `TEMPERATURE_SENSORS` (Qidi) as described above.
 
 3. Adjust the frontend `index.html`:
    - Change the visible labels to match your new sensors.

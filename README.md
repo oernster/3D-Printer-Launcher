@@ -1,5 +1,7 @@
 # 3D-Printer-Launcher
 
+> **Commercial licences available.** 3D-Printer-Launcher is free and open source under the LGPL-3.0. If those terms do not suit what you are building, a commercial licence can be bought from me separately. It covers my own code; PySide6 (LGPL-3.0) and the other third-party libraries keep their own licences. See [commercial licensing](https://ernster.dev/commercial-licensing.html).
+
 <img width="1314" height="751" alt="{56F2392A-F4FB-4848-AA1E-2DFB0C938970}" src="https://github.com/user-attachments/assets/7c754947-c6b3-4b80-91bf-7af26788301f" />
 
 <img width="1014" height="651" alt="{DA949606-A2CB-435C-BF8C-0D1F7CAD39E2}" src="https://github.com/user-attachments/assets/33d097ca-4289-4d00-88c3-61ed2024ff70" />
@@ -240,7 +242,7 @@ By default the repository config maps like:
    running.
 2. In the launcher, press **Start** on your **Qidi Temps** card. Wait until the
    status shows **Running**.
-3. Open a normal browser and verify that `http://127.0.0.1:5001/` (or your
+3. Open a normal browser and verify that `http://127.0.0.1:5000/` (or your
    configured Dashboard port) shows the Qidi dashboard.
 4. In **OBS Studio**:
    1. Add (or select) a Scene.
@@ -289,4 +291,11 @@ default), see the full developer guide in
 Nuitka build setup (via [`build_nuitka.py`](build_nuitka.py) or
 [`build_nuitka.cmd`](build_nuitka.cmd)) and the expected folder layout for
 releasing your own executables.
+
+
+## 9. Licence
+
+3D-Printer-Launcher is released under the [LGPL-3.0](LICENSE). A commercial
+licence for my own code is also available: see
+[commercial licensing](https://ernster.dev/commercial-licensing.html).
 
