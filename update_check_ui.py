@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import threading
 
+import shiboken6
 from PySide6.QtCore import QObject, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QDesktopServices
 from PySide6.QtWidgets import QMessageBox
@@ -76,7 +77,17 @@ class UpdateCheckController(QObject):
                 status = self._service.check(skipped)
             except Exception:  # noqa: BLE001 (any error reads as unreachable)
                 status = None
-            self._result_ready.emit(status, manual)
+            # The window can go while the question is out (quitting takes it
+            # and this controller with it); the emit then raises on a thread
+            # nothing would catch it on. Nobody is left to tell, so that
+            # answer is dropped. Asking first whether the controller still
+            # exists would not do: it can go between the asking and the emit.
+            # Anything else the emit raises is still raised.
+            try:
+                self._result_ready.emit(status, manual)
+            except RuntimeError:
+                if shiboken6.isValid(self):
+                    raise
 
         threading.Thread(target=run, daemon=True).start()
 

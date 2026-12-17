@@ -24,12 +24,6 @@ from app_spec import KIND_NORMAL, KIND_ONESHOT, AppSpec
 from config import ToolEntry, default_tools, save_tools_config
 
 
-@pytest.fixture(scope="session")
-def qt_app():
-    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
-    yield app
-
-
 @pytest.fixture
 def populated_config(config_dir):
     save_tools_config(default_tools())

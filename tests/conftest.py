@@ -7,6 +7,7 @@ from it.
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -32,3 +33,14 @@ def config_dir(tmp_path, monkeypatch):
 @pytest.fixture
 def repo_root() -> Path:
     return REPO_ROOT
+
+
+@pytest.fixture(scope="session")
+def qt_app():
+    """One offscreen QApplication for every test that needs Qt."""
+
+    # Must be set before QApplication is created, so no display is needed.
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    widgets = pytest.importorskip("PySide6.QtWidgets")
+    app = widgets.QApplication.instance() or widgets.QApplication([])
+    yield app
