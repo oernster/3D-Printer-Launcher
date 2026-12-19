@@ -198,9 +198,18 @@ def build_runtime(embed_zip: Path | None) -> bool:
 # ------------------------------------------------------- the setup program
 
 
+# Nuitka hands its job count to the onefile compressor as zstd worker threads
+# at level 22; each worker reserves memory of its own. Measured on the
+# 123 MB setup payload: 24 workers peaked at 14.9 GiB committed, which failed
+# with "Allocation error : not enough memory" on a 64 GB machine with other
+# programs open; 8 peaked at 6.9 GiB and finished in about half the time,
+# with byte-identical output size.
+MAX_JOBS = 8
+
+
 def jobs() -> int:
-    """Compile on every core the machine has."""
-    return os.cpu_count() or 1
+    """Compile on the machine's cores, up to the compressor's measured ceiling."""
+    return min(os.cpu_count() or 1, MAX_JOBS)
 
 
 def command(version: str) -> list[str]:
