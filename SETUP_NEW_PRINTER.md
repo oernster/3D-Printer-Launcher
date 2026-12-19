@@ -24,7 +24,8 @@ If you just want the launcher to talk to another printer, you usually **do not**
 need to edit any Python or HTML.
 
 1. Open the launcher.
-2. Click **Manage Printers / Tools**.
+2. Click **Manage printers** in the top bar (the same dialog is under
+   **Settings → Manage Printers / Tools**).
 3. Click **Add**.
 4. Set:
    - **Label** (any name you like)

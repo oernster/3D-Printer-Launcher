@@ -326,9 +326,9 @@ Available tools/printers are configured through the Manage dialog and the
 per-user configuration file, not hard-coded in `main.py`.
 
 Non-programmer note: if your goal is just "add my printer", use the launcher UI
-(Settings → Manage Printers / Tools). You only need the sections below if you want to share a
-pre-made configuration or you are changing what sensors the dashboards
-display.
+(Settings → Manage Printers / Tools). You only need the sections below if you
+want to share a pre-made configuration or you are changing what sensors the
+dashboards display.
 
 ### 6.1 Where the configuration lives
 
