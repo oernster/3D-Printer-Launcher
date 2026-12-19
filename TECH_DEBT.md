@@ -5,13 +5,15 @@ what is still open, weighs whether each item is worth doing and gives the
 rationale. Every item is a behaviour-preserving internal concern: nothing here
 proposes reverting a feature or changing any UI or UX behaviour. Scope is the
 whole repository: the launcher at root, the three bundled tools
-(`VoronTemps/`, `qidi-temps/`, `qidiwebcamdrestart/`), the build scripts and
-the GitHub Pages site under `docs/`.
+(`VoronTemps/`, `qidi-temps/`, `qidiwebcamdrestart/`), the setup program under
+`installer/`, the build scripts and the GitHub Pages site under `docs/`.
 
-This is a small project (roughly 3,400 lines across nineteen modules, plus a
-test suite). It has a `VERSION` file read by both the application and the build
-scripts, a `pytest` suite covering the configuration and Moonraker logic, an
-offscreen smoke test over the Qt layer, a structural size rule, a
+This is a small project (roughly 6,200 lines across forty-two modules, the
+setup program and build scripts included, plus a test suite). It has a
+`VERSION` file read by the application, the setup program and the build
+scripts, a `pytest` suite covering the configuration, Moonraker, update-check
+and install logic, offscreen tests over the launcher's and the setup program's
+Qt layers, a structural size rule, a
 `requirements.txt` pinning a working environment to exact versions, plus a
 GitHub Actions workflow that runs the whole gate on every push and pull
 request.

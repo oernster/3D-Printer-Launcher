@@ -1,8 +1,8 @@
 # 3D-Printer-Launcher: Developer Guide
 
 This document is for contributors and power users who want to build or modify
-the launcher executable themselves. End-users can simply download the latest
-`.exe` from this repository's GitHub Releases page and follow
+the launcher and its setup program themselves. End-users can simply download
+the setup program from this repository's GitHub Releases page and follow
 [`README.md`](README.md).
 
 
@@ -41,10 +41,12 @@ list of tools from the user's configuration:
 - Voron Temps: [`VoronTemps/app.py`](VoronTemps/app.py), with its Moonraker
   reading logic in [`VoronTemps/fetcher.py`](VoronTemps/fetcher.py)
 
-Each bundled tool runs as its own process with its own directory as
-`sys.path[0]`, so each one inserts the launcher root into `sys.path` before
-importing the shared modules. That is why those files carry an `E402`
-exemption in both [`.flake8`](.flake8) and [`pyproject.toml`](pyproject.toml).
+Each bundled tool runs as its own process and inserts the launcher root into
+`sys.path` before importing the shared modules. [`VoronTemps/app.py`](VoronTemps/app.py)
+also inserts its own folder, for its `fetcher` module: the private runtime's
+`._pth` file leaves a script's own folder off `sys.path` (section 4.2). That is
+why those files carry an `E402` exemption in both [`.flake8`](.flake8) and
+[`pyproject.toml`](pyproject.toml).
 
 The base directory detection and log-file naming live in
 `app_spec._compute_base_dir()` and `AppSpec` in [`app_spec.py`](app_spec.py).
@@ -70,7 +72,7 @@ To release, change `VERSION` and nothing else.
 
 Install the tooling with `pip install -r requirements-dev.txt`, then:
 
-```bash
+```powershell
 python -m black --check .
 python -m flake8 .
 python -m ruff check .
@@ -378,12 +380,14 @@ For most cases you should prefer the UI:
 
 ### 6.4 Code-level changes
 
-If you add tools that have different dependency sets from the existing ones,
-consider either:
-
-- Keeping a single, larger `venv` that satisfies all tools or
-- Teaching `AppSpec` (see [`app_spec.py`](app_spec.py)) to point at per-tool virtualenvs and
-  adjusting `AppRunner.start()` in [`runner_widget.py`](runner_widget.py) accordingly.
+Every tool runs on the one Python `AppSpec.tool_python` finds in
+[`app_spec.py`](app_spec.py): the installed copy's private runtime, else the
+source checkout's `venv`. A tool that needs another library therefore adds it,
+pinned, to [`requirements-tools.txt`](requirements-tools.txt), which both the
+`venv` (through `requirements.txt`) and the runtime the setup build makes are
+installed from. [`tests/test_payload.py`](tests/test_payload.py) fails when that
+file disagrees with the tools' own imports; it also fails when a shared root
+module a tool imports is missing from the payload.
 
 
 ## 7. Licensing

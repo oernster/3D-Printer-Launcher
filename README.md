@@ -22,10 +22,11 @@ Small Windows launcher for my 3D-printer helper tools:
 - Voron/Generic Klipper temperature dashboard (Flask app served by Waitress WSGI)
 - Qidi `webcamd` SSH restart helper
 
-The launcher is a single windowed app (PySide6/Qt) that starts each tool in its
-own Python virtual environment, shows live log output and gives quick access
-to log files and project folders. The list of printers/tools and their
-Moonraker settings is now fully configurable from the UI.
+The launcher is a single windowed app (PySide6/Qt) that starts each tool as its
+own process, shows live log output and gives quick access to log files and
+project folders. An installed copy runs the tools on the private Python that
+setup puts beside it; a source checkout runs them on its `venv`. The list of
+printers/tools and their Moonraker settings is configurable from the UI.
 
 The launcher also checks for updates: shortly after launch and once a day
 while running, it asks GitHub anonymously whether a newer published release
@@ -35,8 +36,8 @@ never prompts again and a failed check stays silent. Beyond that check and
 the Moonraker traffic on your own network, the launcher makes no other
 outbound calls.
 
-End-users are expected to download the pre-built `.exe` from this repository's
-GitHub Releases page. Building the executable from source is optional and is
+End-users are expected to download the setup program from this repository's
+GitHub Releases page (section 2). Building from source is optional and is
 documented separately in [`DEVELOPMENT.md`](DEVELOPMENT.md).
 
 See [`TECH_DEBT.md`](TECH_DEBT.md) for what is still open, what is deliberately left and what
@@ -197,15 +198,17 @@ The main window is implemented by
 [`main_window.py`](main_window.py), which creates one runner card per enabled
 tool in your configuration. The title bar shows the version you are running
 and **Tools → About** repeats it alongside the path to your configuration
-file, which is worth quoting in any bug report.
+file, which is worth quoting in any bug report, then lists the open source
+credits: each library the launcher and its tools are built with, with its
+licence.
 
 Each card shows:
 
 - Tool name (e.g. "Qidi Temps", "Voron Temps", your custom labels)
 - Status badge: **Stopped**, **Running**, **Error**, etc.
 - Buttons:
-  - **Start / Run**: launches the script in the shared `venv` using
-    `QProcess`
+  - **Start / Run**: launches the script as its own `QProcess`, on the
+    installed copy's private Python or the source checkout's `venv`
   - **Stop**: sends a polite terminate, then escalates to a kill quickly if needed
   - **Open log**: opens the latest log file created via
     `AppSpec.log_path`
@@ -218,7 +221,8 @@ The top bar provides:
   enable/disable themselves based on whether any tools are running.
 - **Open all logs**: opens each tool's log file
 - **Clear log**: clears the live log pane
-- **☀ / 🌙**: switches between light and dark themes (see
+- **Sun / moon**: two buttons wearing the sun and moon artwork switch between
+  the light and dark themes; the one in use is highlighted (see
   `MainWindow.set_theme()`)
 
 The right-hand pane shows merged live output from all running tools. Each line
@@ -245,8 +249,8 @@ By default the repository config maps like:
 
 ### 6.1 Qidi temperature overlay
 
-1. Ensure the shared `venv` is set up (see section 3) and the launcher is
-   running.
+1. Start the launcher. (Running from source, set up the `venv` first, as in
+   section 3.)
 2. In the launcher, press **Start** on your **Qidi Temps** card. Wait until the
    status shows **Running**.
 3. Open a normal browser and verify that `http://127.0.0.1:5000/` (or your
@@ -264,8 +268,7 @@ By default the repository config maps like:
 
 ### 6.2 Voron / Klipper temperature overlay
 
-1. With the launcher and `venv` ready, press **Start** on your Voron/Klipper
-   card.
+1. With the launcher running, press **Start** on your Voron/Klipper card.
 2. Verify in a browser that `http://127.0.0.1:<dashboard-port>/` shows the
    dashboard.
 3. In **OBS Studio** repeat the Browser Source steps above but set the **URL**
@@ -287,7 +290,31 @@ Windows will then start the launcher whenever you log in; from there you can
 quickly start whichever tools you need.
 
 
-## 8. Building the executable yourself
+## 8. Stack
+
+| Part | Technology |
+|---|---|
+| Launcher window | Python 3.11+, PySide6 |
+| Dashboards | Flask served by Waitress |
+| Moonraker client | aiohttp |
+| Webcam helper | paramiko (SSH) |
+| Packaging | Nuitka, plus the Windows embeddable Python for the tools |
+
+
+## 9. Tests
+
+From the repository root, with the `venv` active:
+
+```powershell
+python -m pytest
+```
+
+CI runs the same suite on Windows under Python 3.11 and 3.13 after
+`black --check`, `flake8` and `ruff check`, all four from
+[`.github/workflows/gate.yml`](.github/workflows/gate.yml).
+
+
+## 10. Building the executable yourself
 
 Most users should only ever need the setup program from GitHub Releases.
 
@@ -300,7 +327,7 @@ scripts, [`buildexe.py`](buildexe.py) for the launcher exe and
 layouts the launcher runs from.
 
 
-## 9. Licence
+## 11. Licence
 
 3D-Printer-Launcher is released under the [LGPL-3.0](LICENSE). A commercial
 licence for my own code is also available: see
