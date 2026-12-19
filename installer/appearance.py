@@ -1,27 +1,48 @@
 """Switching the setup program between the two palettes.
 
-The toggle wears the launcher's own sun and moon and shows the appearance it
-would switch TO, so the sun shows while setup is dark. Repainting and
-re-facing the toggle happen in one function: a repaint that left the toggle
-showing the mode just departed would invite a second press.
+The toggle wears the launcher's own sun and moon artwork and shows the
+appearance it would switch TO, so the sun shows while setup is dark.
+Repainting and re-facing the toggle happen in one function: a repaint that left
+the toggle showing the mode just departed would invite a second press.
 """
 
 from __future__ import annotations
 
+import pathlib
+
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QPushButton
 
-from installer import theme
+from installer import paths, theme
 from styles import DARK_GLYPH, LIGHT, LIGHT_GLYPH
 
 
-def toggle_glyph(mode: str) -> str:
+def toggle_asset(mode: str) -> pathlib.PurePath:
     """The artwork for the appearance the toggle would switch to."""
+    if theme.next_mode(mode) == LIGHT:
+        return paths.LIGHT_MODE_ASSET
+    return paths.DARK_MODE_ASSET
+
+
+def toggle_glyph(mode: str) -> str:
+    """The stand-in for that artwork, should it be missing from this build."""
     return LIGHT_GLYPH if theme.next_mode(mode) == LIGHT else DARK_GLYPH
+
+
+def face(mode: str, button: QPushButton) -> None:
+    """Show the arriving appearance's artwork; its glyph when the art is absent."""
+    artwork = paths.bundled(toggle_asset(mode))
+    if artwork is None:
+        button.setIcon(QIcon())
+        button.setText(toggle_glyph(mode))
+    else:
+        button.setIcon(QIcon(str(artwork)))
+        button.setText("")
 
 
 def apply(mode: str, button: QPushButton) -> None:
     """Repaint the whole setup program, then re-face its toggle."""
-    button.setText(toggle_glyph(mode))
+    face(mode, button)
     button.setToolTip(f"Switch to the {theme.next_mode(mode)} appearance")
     application = QApplication.instance()
     if application is not None:

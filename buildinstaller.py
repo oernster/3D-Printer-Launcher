@@ -27,8 +27,10 @@ from pathlib import Path
 from build_nuitka import ICON_FILENAME, pe_version, require_nuitka
 from installer import build_payload
 from installer.paths import (
+    DARK_MODE_ASSET,
     ICON_ASSET,
     LICENCE_ASSET,
+    LIGHT_MODE_ASSET,
     MARK_ASSET,
     PAYLOAD_DIR,
     SETUP_NAME,
@@ -41,7 +43,14 @@ ROOT = Path(__file__).resolve().parent
 ENTRY = ROOT / "installer" / "app.py"
 BUILD_DIR = ROOT / "build" / "setup-dist"
 DIST_DIR = ROOT / "dist-installer"
-DATA_FILES = (ICON_ASSET, MARK_ASSET, LICENCE_ASSET, Path(VERSION_FILENAME))
+DATA_FILES = (
+    ICON_ASSET,
+    MARK_ASSET,
+    LICENCE_ASSET,
+    LIGHT_MODE_ASSET,
+    DARK_MODE_ASSET,
+    Path(VERSION_FILENAME),
+)
 UNLINK_RETRIES = 40
 UNLINK_DELAY_S = 0.25
 BYTES_PER_MIB = 1024 * 1024

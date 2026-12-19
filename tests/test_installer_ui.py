@@ -15,12 +15,22 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 pytest.importorskip("PySide6.QtWidgets")
 
+from PySide6.QtGui import QFontMetrics
 from PySide6.QtWidgets import QCheckBox
 
-from installer import actions, existing, paths, performing, screens
+from installer import (
+    actions,
+    appearance,
+    existing,
+    paths,
+    performing,
+    screens,
+    wording,
+)
 from installer.app import SetupWindow
+from installer.licence import SIDES, LicenceDialog
 from installer.steplog import StepLog
-from styles import DARK_GLYPH, LIGHT_GLYPH
+from styles import DARK, DARK_GLYPH, LIGHT, LIGHT_GLYPH
 from version import read_version
 
 
@@ -135,11 +145,47 @@ class TestWork:
 
 
 class TestAppearance:
-    def test_the_toggle_shows_the_mode_it_moves_to(self, make_window):
+    def test_the_toggle_wears_the_artwork_of_the_mode_it_moves_to(self, make_window):
+        assert appearance.toggle_asset(DARK) == paths.LIGHT_MODE_ASSET
+        assert appearance.toggle_asset(LIGHT) == paths.DARK_MODE_ASSET
         window = make_window()
-        assert window._theme_button.text() == LIGHT_GLYPH
+        sun = window._theme_button.icon().cacheKey()
+        assert not window._theme_button.icon().isNull()
+        assert window._theme_button.text() == ""
         window._theme_button.click()
+        assert window._theme_button.icon().cacheKey() != sun
+
+    def test_the_toggle_falls_back_to_its_glyph_without_the_artwork(
+        self, make_window, monkeypatch
+    ):
+        window = make_window()
+        monkeypatch.setattr(paths, "bundled", lambda relative: None)
+        window._theme_button.click()  # now light, so it offers the dark
+        assert window._theme_button.icon().isNull()
         assert window._theme_button.text() == DARK_GLYPH
+        window._theme_button.click()
+        assert window._theme_button.text() == LIGHT_GLYPH
+
+    def test_the_licence_dialog_is_as_wide_as_its_longest_line(
+        self, make_window, qt_app
+    ):
+        window = make_window()
+        dialog = LicenceDialog(
+            wording.LICENCE_TITLE,
+            paths.bundled(paths.LICENCE_ASSET),
+            wording.LICENCE_NOTE,
+            window,
+        )
+        dialog.show()  # only a shown dialog lays its children out
+        qt_app.processEvents()
+        dialog.close()
+        lines = dialog.body.toPlainText().splitlines()
+        metrics = QFontMetrics(dialog.body.font())
+        longest = max(metrics.horizontalAdvance(line) for line in lines)
+        room = dialog.body.viewport().width() - SIDES * round(
+            dialog.body.document().documentMargin()
+        )
+        assert longest <= room < longest + metrics.averageCharWidth()
 
     def test_it_starts_neutral(self, make_window):
         window = make_window()

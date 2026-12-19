@@ -33,6 +33,9 @@ STAGE_DIR = pathlib.PurePath("build", "installer-stage")
 MARK_ASSET = pathlib.PurePath("docs", "filament-256.png")
 ICON_ASSET = pathlib.PurePath("filament.ico")
 LICENCE_ASSET = pathlib.PurePath("LICENSE")
+# The launcher's own sun and moon, worn by the theme toggle.
+LIGHT_MODE_ASSET = pathlib.PurePath("assets", "light-mode.png")
+DARK_MODE_ASSET = pathlib.PurePath("assets", "dark-mode.png")
 
 ONEFILE_ENV = "NUITKA_ONEFILE_BINARY"
 

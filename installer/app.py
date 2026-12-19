@@ -25,7 +25,7 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QAbstractButton,
@@ -88,6 +88,9 @@ class SetupWindow(Performing, QWidget):
         """Create every control the screens and the footer share."""
         self._theme_button = QPushButton(self)
         self._theme_button.setObjectName("ThemeToggle")
+        self._theme_button.setIconSize(
+            QSize(theme.TOGGLE_ICON_PX, theme.TOGGLE_ICON_PX)
+        )
         self._licence = QPushButton("Licence", self)
         self._desktop = QCheckBox(wording.DESKTOP_LABEL, self)
         self._start_menu = QCheckBox(wording.START_MENU_LABEL, self)

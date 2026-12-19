@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pathlib
 
+from PySide6.QtGui import QFontMetrics
 from PySide6.QtWidgets import (
     QDialog,
     QHBoxLayout,
@@ -14,9 +15,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-LICENCE_WIDTH_PX = 720
 LICENCE_HEIGHT_PX = 640
 MISSING_TEXT = "The licence text is missing from this setup file."
+SIDES = 2  # a frame or a margin is paid on the left and again on the right
 
 
 def licence_text(path: pathlib.Path | None) -> str:
@@ -53,4 +54,27 @@ class LicenceDialog(QDialog):
         close.clicked.connect(self.accept)
         row.addWidget(close)
         layout.addLayout(row)
-        self.resize(LICENCE_WIDTH_PX, LICENCE_HEIGHT_PX)
+        self.resize(self._fitting_width(), LICENCE_HEIGHT_PX)
+
+    def _fitting_width(self) -> int:
+        """As wide as the licence's longest line and no wider.
+
+        The licence is set as fixed-width text broken into lines of its own,
+        so its longest line decides the width; a fixed width left a wide empty
+        band to the right of the text. The note above wraps to whatever this
+        gives. Measured after polishing, since the font comes from the
+        stylesheet.
+        """
+        self.body.ensurePolished()
+        metrics = QFontMetrics(self.body.font())
+        text = self.body.toPlainText().splitlines() or [""]
+        longest = max(metrics.horizontalAdvance(line) for line in text)
+        margins = self.layout().contentsMargins()
+        return (
+            longest
+            + SIDES * round(self.body.document().documentMargin())
+            + SIDES * self.body.frameWidth()
+            + self.body.verticalScrollBar().sizeHint().width()
+            + margins.left()
+            + margins.right()
+        )
