@@ -113,8 +113,8 @@ class AppRunner(QWidget):
     def validate(self) -> tuple[bool, str]:
         if not self.spec.project_dir.exists():
             return False, f"Project dir not found:\n{self.spec.project_dir}"
-        if not self.spec.venv_python.exists():
-            return False, f"Venv python not found:\n{self.spec.venv_python}"
+        if not self.spec.tool_python.exists():
+            return False, f"Python for the tools not found:\n{self.spec.tool_python}"
         if not self.spec.script_path.exists():
             return False, f"Script not found:\n{self.spec.script_path}"
         return True, ""
@@ -135,7 +135,7 @@ class AppRunner(QWidget):
             return
 
         self.proc.setWorkingDirectory(str(self.spec.project_dir))
-        self.proc.setProgram(str(self.spec.venv_python))
+        self.proc.setProgram(str(self.spec.tool_python))
 
         args = [str(self.spec.script_path)]
         # Optional per-printer dashboard port (for Klipper dashboards). When
@@ -159,7 +159,7 @@ class AppRunner(QWidget):
         self.proc.setProcessEnvironment(env)
 
         self._log(f"\n==== {time.strftime('%Y-%m-%d %H:%M:%S')} START ====\n")
-        self._log(f"[launcher] Using: {self.spec.venv_python}\n")
+        self._log(f"[launcher] Using: {self.spec.tool_python}\n")
         self._log(f"[launcher] Working dir: {self.spec.project_dir}\n")
         self._log(f"[launcher] Script: {self.spec.script_path}\n")
         if self.spec.moonraker_url:

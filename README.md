@@ -83,31 +83,37 @@ background and older one-off usage instructions:
 
 The launcher itself is implemented by
 [`main_window.py`](main_window.py) and [`runner_widget.py`](runner_widget.py),
-with some path/packaging helpers in [`app_spec.py`](app_spec.py).
+with some path/packaging helpers in [`app_spec.py`](app_spec.py). The setup
+program that installs it lives in [`installer/`](installer/).
 
 
-## 2. Downloading and running the launcher (end-user)
+## 2. Installing the launcher (end-user)
 
 1. Go to this repository's **Releases** page on GitHub and download the latest
-   Windows executable (`.exe`).
-2. If you cloned the repo or downloaded the full source ZIP from GitHub, the
-   `.exe` should live alongside the `qidi-temps/`, `VoronTemps/` and
-   `qidiwebcamdrestart/` folders: you do not need to move anything. If you move
-   the `.exe` somewhere else, keep it next to those three folders so the
-   launcher can locate the tools.
-3. Double-click the `.exe` to start the **3D-Printer-Launcher** window.
+   `3D-Printer-Launcher-Setup.exe`.
+2. Run it. It installs for your account only, so Windows does not ask for
+   administrator rights, into `%LOCALAPPDATA%\Programs\3D Printer Launcher`.
+3. Open **3D Printer Launcher** from the Start Menu.
 
-The launcher expects a shared Python virtual environment called `venv` to live
-next to these folders. If you only downloaded the `.exe` from Releases and not
-the full repository, you still need to create this `venv` once as described
-below.
+Setup installs the launcher, the three helper tools and a private copy of
+Python carrying exactly the libraries the tools use, so there is no Python to
+install and no environment to build.
+
+Running setup again offers what fits what is installed: an update, going back
+a version, a repair or a reinstall. An update keeps your printers, the saved
+webcam password and the tool logs. Uninstall from Windows' Apps list or from
+setup itself; your printer list and settings are kept unless you ask setup to
+remove them too.
 
 
-## 3. One-time Python environment setup (Windows)
+## 3. Python environment for running from source (Windows)
+
+Only needed when running from a clone of this repository; an installed copy
+carries its own Python.
 
 1. Install Python 3.11+ from https://www.python.org/ and ensure "Add to PATH"
    is enabled during installation.
-2. Open **PowerShell** in the folder that contains the launcher `.exe`,
+2. Open **PowerShell** in the repository folder, which holds
    [`requirements.txt`](requirements.txt) and the three project folders.
 3. Create a virtual environment (this will create a `venv/` folder):
 
@@ -124,8 +130,9 @@ below.
    ```
 
 The launcher uses this environment automatically via
-`AppSpec.venv_python`, so you do **not** need to manually
-activate it when starting tools through the UI.
+`AppSpec.tool_python`, so you do **not** need to manually
+activate it when starting tools through the UI. That property prefers the
+private `runtime/` an installed copy carries, then falls back to this `venv`.
 
 
 ## 4. Configuring printers and Moonraker (UI-based)
@@ -282,15 +289,17 @@ quickly start whichever tools you need.
 
 ## 8. Building the executable yourself
 
-Most users should only ever need the pre-built `.exe` from GitHub Releases.
+Most users should only ever need the setup program from GitHub Releases.
 
 If you want to build or modify the launcher from source (for example to tweak
 styling in [`styles.py`](styles.py) or change which tools are launched by
 default), see the full developer guide in
 [`DEVELOPMENT.md`](DEVELOPMENT.md). That document covers the
 Nuitka build setup (via [`build_nuitka.py`](build_nuitka.py) or
-[`build_nuitka.cmd`](build_nuitka.cmd)) and the expected folder layout for
-releasing your own executables.
+[`build_nuitka.cmd`](build_nuitka.cmd)), the setup program build (via
+[`build_runtime.py`](build_runtime.py) and
+[`buildinstaller.py`](buildinstaller.py)) and the folder layouts the launcher
+runs from.
 
 
 ## 9. Licence

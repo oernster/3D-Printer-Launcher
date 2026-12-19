@@ -22,7 +22,7 @@ from config import config_path, enabled_specs
 from credits import OPEN_SOURCE_CREDITS
 from manage_tools_dialog import ManageToolsDialog
 from runner_widget import AppRunner
-from styles import build_styles
+from styles import DARK_GLYPH, LIGHT_GLYPH, build_styles
 from version import APP_NAME, __version__
 
 # Default window geometry, in logical pixels.
@@ -91,8 +91,8 @@ class MainWindow(QMainWindow):
         self.btn_stop_all.setObjectName("PrimaryButton")
         self.btn_manage_printers.setObjectName("PrimaryButton")
 
-        self.btn_light = QPushButton("☀")
-        self.btn_dark = QPushButton("🌙")
+        self.btn_light = QPushButton(LIGHT_GLYPH)
+        self.btn_dark = QPushButton(DARK_GLYPH)
         self.btn_light.setObjectName("IconButton")
         self.btn_dark.setObjectName("IconButton")
         self.btn_light.setFixedSize(40, 34)

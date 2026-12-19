@@ -17,7 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from version import APP_NAME, __version__
+from version import APP_DESCRIPTION, APP_NAME, EXE_NAME, __version__
 
 REPO_ROOT = Path(__file__).resolve().parent
 DIST_DIR = REPO_ROOT / "dist"
@@ -27,14 +27,12 @@ ICON_FILENAME = "filament.ico"
 ENTRY_SCRIPT = "main.py"
 
 # The executable's file name. Without it Nuitka names the binary after the
-# entry script (main.exe); APP_NAME carries spaces, so the file name is its own
-# hyphenated constant rather than derived from it.
-OUTPUT_FILENAME = "3D-Printer-Launcher.exe"
+# entry script (main.exe). The name has one home, version.py, because the
+# setup program finds, starts and closes the exe by the same name.
+OUTPUT_FILENAME = EXE_NAME
 
 # Windows PE metadata wants four numeric components; VERSION carries three.
 PE_VERSION_COMPONENTS = 4
-
-DESCRIPTION = "Launcher for Klipper printer dashboards and helper tools"
 
 
 def pe_version(version: str) -> str:
@@ -65,7 +63,7 @@ def build_command() -> list[str]:
         f"--product-name={APP_NAME}",
         f"--product-version={stamped}",
         f"--file-version={stamped}",
-        f"--file-description={DESCRIPTION}",
+        f"--file-description={APP_DESCRIPTION}",
         "--follow-imports",
         "--output-dir=dist",
         f"--output-filename={OUTPUT_FILENAME}",

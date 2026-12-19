@@ -218,3 +218,7 @@ qidiwebcamdrestart/credentials.json
 # left beside the app by an older version, which holds a real printer
 # address. The tracked template is tools_config.example.json.
 tools_config.json
+
+# The setup program the installer build writes; build/ above already covers
+# its staging and the private runtime.
+dist-installer/

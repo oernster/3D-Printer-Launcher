@@ -1,6 +1,15 @@
 # styles.py
 from __future__ import annotations
 
+# The two appearances, by the names THEMES is keyed on.
+DARK = "dark"
+LIGHT = "light"
+
+# The artwork for each appearance: the launcher's theme buttons wear these and
+# the setup program's toggle shows the one it would switch to.
+LIGHT_GLYPH = "☀"
+DARK_GLYPH = "🌙"
+
 THEMES = {
     "dark": {
         "bg": "#0B0E14",

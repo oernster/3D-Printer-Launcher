@@ -17,9 +17,14 @@ from pathlib import Path
 from flask import Flask, jsonify, render_template
 from waitress import serve
 
-# This tool runs as its own process with its own directory as sys.path[0], so
-# the launcher root has to be added before the shared modules are importable.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+# This tool runs as its own process, so the launcher root has to be added
+# before the shared modules are importable. Its own directory is added too:
+# the private runtime an installed copy ships decides sys.path through its
+# ._pth file, which leaves a script's own folder off it, so `fetcher` beside
+# this file would otherwise not be found.
+TOOL_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOL_DIR.parent))
+sys.path.insert(0, str(TOOL_DIR))
 
 from fetcher import PrinterDataFetcher
 
@@ -28,7 +33,6 @@ from moonraker import URL_ENV_VAR, display_host, resolve_query_url
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-TOOL_DIR = Path(__file__).resolve().parent
 
 # Shown when the launcher did not pass a label of its own.
 DEFAULT_PRINTER_LABEL = "Voron"

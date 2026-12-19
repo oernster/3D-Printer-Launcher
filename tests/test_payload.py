@@ -1,0 +1,126 @@
+"""What the setup build ships; also the private runtime it ships the tools with."""
+
+from __future__ import annotations
+
+import ast
+import pathlib
+import subprocess
+import sys
+
+import pytest
+
+import build_runtime
+from app_spec import TOOL_DIR_NAMES
+from installer import build_payload
+
+ON_WINDOWS = sys.platform == "win32"
+
+
+def root_modules(repo_root: pathlib.Path) -> set[str]:
+    return {path.stem for path in repo_root.glob("*.py")}
+
+
+def imported_names(path: pathlib.Path) -> set[str]:
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            names.add(node.module.split(".")[0])
+    return names
+
+
+class TestPayloadContents:
+    def test_every_root_module_a_tool_needs_is_shipped(self, repo_root):
+        roots = root_modules(repo_root)
+        shipped = {pathlib.Path(name).stem for name in build_payload.SHARED_MODULES}
+        pending = [
+            repo_root / relative
+            for relative in build_payload.tool_files(repo_root)
+            if relative.suffix == ".py"
+        ]
+        needed: set[str] = set()
+        while pending:
+            for name in imported_names(pending.pop()) & roots:
+                if name not in needed:
+                    needed.add(name)
+                    pending.append(repo_root / f"{name}.py")
+        assert needed <= shipped, f"tools import {needed - shipped} unshipped"
+
+    def test_a_tool_folders_own_user_files_are_never_shipped(self, tmp_path):
+        tool = tmp_path / TOOL_DIR_NAMES[0]
+        for name in ("app.py", "launcher_x.log", ".gitignore", "__pycache__/a.pyc"):
+            target = tool / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("x", encoding="utf-8")
+        for name in TOOL_DIR_NAMES[1:]:
+            (tmp_path / name).mkdir()
+        shipped = {str(path) for path in build_payload.tool_files(tmp_path)}
+        assert shipped == {f"{TOOL_DIR_NAMES[0]}/app.py"}
+
+    def test_the_real_tools_ship_no_password_or_log(self, repo_root):
+        for relative in build_payload.tool_files(repo_root):
+            assert relative.name != "credentials.json"
+            assert not relative.name.endswith(".log")
+
+
+class TestRuntimeBuild:
+    def test_the_pth_gains_the_libraries_and_site(self):
+        written = build_runtime.pth_lines(
+            ["python313.zip", ".", "", "# Uncomment to run site.main()", "#import site"]
+        )
+        assert written == ["python313.zip", ".", "Lib\\site-packages", "import site"]
+
+    def test_the_requirements_name_exactly_what_the_tools_import(self, repo_root):
+        names = set(build_runtime.import_names(build_runtime.REQUIREMENTS))
+        third_party = set()
+        for relative in build_payload.tool_files(repo_root):
+            if relative.suffix == ".py":
+                third_party |= imported_names(repo_root / relative)
+        for module in build_payload.SHARED_MODULES:
+            third_party |= imported_names(repo_root / module)
+        third_party -= set(sys.stdlib_module_names) | root_modules(repo_root)
+        local = {
+            path.stem
+            for name in TOOL_DIR_NAMES
+            for path in (repo_root / name).glob("*.py")
+        }
+        assert names == third_party - local - {"__future__"}
+
+    def test_the_package_matches_this_interpreter(self):
+        assert sys.version.split()[0] in build_runtime.embed_name()
+
+
+def stand_in_runtime(folder: pathlib.Path) -> pathlib.Path:
+    """This machine's own interpreter behind a ._pth file, as the runtime has.
+
+    The embeddable package is the same python.exe with a ._pth file beside it;
+    copying the base interpreter and writing one reproduces how it decides
+    sys.path, with the venv's libraries standing in for the installed ones.
+    """
+    base = pathlib.Path(sys.base_prefix)
+    stem = f"python{sys.version_info.major}{sys.version_info.minor}"
+    for name in ("python.exe", f"{stem}.dll", "python3.dll"):
+        (folder / name).write_bytes((base / name).read_bytes())
+    for runtime_dll in base.glob("vcruntime140*.dll"):
+        (folder / runtime_dll.name).write_bytes(runtime_dll.read_bytes())
+    site = pathlib.Path(sys.prefix) / "Lib" / "site-packages"
+    lines = [str(base / "Lib"), str(base / "DLLs"), str(site), "import site"]
+    (folder / f"{stem}._pth").write_text("\n".join(lines), encoding="utf-8")
+    return folder / "python.exe"
+
+
+@pytest.mark.skipif(not ON_WINDOWS, reason="the runtime is a Windows package")
+class TestToolsUnderTheRuntime:
+    @pytest.mark.parametrize("script", ["VoronTemps/app.py", "qidi-temps/app.py"])
+    def test_a_dashboard_imports_everything_it_needs(self, script, repo_root, tmp_path):
+        python = stand_in_runtime(tmp_path)
+        result = subprocess.run(  # noqa: S603 - a copy of this interpreter
+            [str(python), str(repo_root / script), "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=str(tmp_path),
+        )
+        assert result.returncode == 0, result.stderr

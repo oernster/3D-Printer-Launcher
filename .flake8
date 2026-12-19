@@ -14,8 +14,10 @@ per-file-ignores =
     VoronTemps/app.py:E402
     qidi-temps/app.py:E402
     qidiwebcamdrestart/webcamdrestart.py:E402
+    installer/app.py:E402
     tests/conftest.py:E402
     tests/test_ui_smoke.py:E402
+    tests/test_installer_ui.py:E402
 
 exclude =
     .git,

@@ -5,6 +5,10 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+# The bundled tool folders, which live beside the launcher. Finding the root
+# looks for all three; the setup build ships exactly these.
+TOOL_DIR_NAMES = ("qidi-temps", "qidiwebcamdrestart", "VoronTemps")
+
 
 def _compute_base_dir() -> Path:
     """Return the real project root on disk.
@@ -37,10 +41,9 @@ def _compute_base_dir() -> Path:
         # parent and pick the first one that actually contains the
         # tool subdirectories.
         candidates = [exe_dir, exe_dir.parent]
-        needed = {"qidi-temps", "qidiwebcamdrestart", "VoronTemps"}
 
         for base in candidates:
-            if all((base / name).exists() for name in needed):
+            if all((base / name).exists() for name in TOOL_DIR_NAMES):
                 return base
 
         # Fallback: at least return the EXE directory so paths are
@@ -63,6 +66,17 @@ KIND_ONESHOT = "oneshot"
 # Every kind the configuration and the Manage dialog accept, in display order.
 TOOL_KINDS = (KIND_NORMAL, KIND_ONESHOT)
 
+# The folder beside the launcher holding the private Python the setup program
+# ships for the helper tools. It is looked for before any venv, so an installed
+# copy always runs its tools with the interpreter it was given.
+RUNTIME_DIR_NAME = "runtime"
+RUNTIME_PYTHON_NAME = "python.exe"
+
+# Every tool's log sits beside it as LOG_PREFIX + name + LOG_SUFFIX. The setup
+# program reads the same two pieces to keep those logs across an update.
+LOG_PREFIX = "launcher_"
+LOG_SUFFIX = ".log"
+
 
 @dataclass(frozen=True)
 class AppSpec:
@@ -80,21 +94,21 @@ class AppSpec:
     dashboard_port: int | None = None
 
     @property
-    def venv_python(self) -> Path:
-        """Single shared virtualenv in the project root.
+    def tool_python(self) -> Path:
+        """The Python interpreter the bundled tools are started with.
 
-        This project launches the bundled tools (Flask dashboards, helpers)
-        using a Python interpreter from a *shared* venv at `<repo>/venv`.
-
-        Platform paths:
+        An installed copy carries its own interpreter in `runtime/`, with the
+        tools' libraries already inside it, so it is preferred. A source
+        checkout has none and uses the shared venv at `<repo>/venv`:
         - Windows: `<repo>/venv/Scripts/python.exe`
         - Linux/macOS: `<repo>/venv/bin/python` (or `python3`)
 
-        We probe common locations and return the first one that exists so the
-        launcher works across OSes and with different venv layouts.
+        The first candidate that exists is returned, so the launcher works
+        across OSes and with different venv layouts.
         """
 
         candidates: list[Path] = [
+            BASE_DIR / RUNTIME_DIR_NAME / RUNTIME_PYTHON_NAME,
             # POSIX venv layout
             BASE_DIR / "venv" / "bin" / "python3",
             BASE_DIR / "venv" / "bin" / "python",
@@ -121,4 +135,4 @@ class AppSpec:
         safe = "".join(
             c if c.isalnum() or c in "-_." else "_" for c in self.name.lower()
         )
-        return self.project_dir / f"launcher_{safe}.log"
+        return self.project_dir / f"{LOG_PREFIX}{safe}{LOG_SUFFIX}"

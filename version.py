@@ -12,6 +12,15 @@ from pathlib import Path
 
 APP_NAME = "3D Printer Launcher"
 
+# One line saying what it is: the exe's file description and the setup
+# program's header both read it.
+APP_DESCRIPTION = "Launcher for Klipper printer dashboards and helper tools"
+
+# The executable's file name. APP_NAME carries spaces, so the file name is its
+# own hyphenated constant rather than derived from it. The build names the exe
+# with it and the setup program finds, starts and closes the exe by it.
+EXE_NAME = "3D-Printer-Launcher.exe"
+
 VERSION_FILENAME = "VERSION"
 
 FALLBACK_VERSION = "0.0.0-dev"

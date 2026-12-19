@@ -120,8 +120,12 @@ These instructions assume Windows 10/11 and PowerShell.
    ```
 
    `requirements.txt` pins every package of a working environment to an exact
-   version, transitive dependencies included: the five the project imports
-   (`PySide6`, `Flask`, `waitress`, `aiohttp`, `paramiko`) plus the tooling.
+   version, transitive dependencies included: `PySide6` for the launcher plus
+   the tooling. It begins by including
+   [`requirements-tools.txt`](requirements-tools.txt), which names the four
+   libraries the helper tools import (`aiohttp`, `Flask`, `paramiko`,
+   `waitress`) and nothing else, because the setup build installs exactly that
+   file into the private runtime it ships (section 4.4).
    `requirements-dev.txt` names the verification tooling (`black`, `flake8`,
    `ruff`, `pytest`) described in section 1.2 plus `Nuitka` for packaging.
 
@@ -219,6 +223,67 @@ RHEL, Arch, Void, openSUSE and macOS are all covered by the same file.
 On success you will get `dist/3D-Printer-Launcher` (an ELF or Mach-O binary
 depending on the host OS).
 
+### 4.4 The Windows setup program
+
+The release users download is `3D-Printer-Launcher-Setup.exe`: one file that
+installs the launcher, the three tool folders and a private Python for the
+tools, per user and without administrator rights. Build it in three steps from
+the project root, with your `venv` activated:
+
+```powershell
+python build_nuitka.py
+```
+
+```powershell
+python build_runtime.py
+```
+
+```powershell
+python buildinstaller.py
+```
+
+[`build_runtime.py`](build_runtime.py) builds `build\runtime`, the private
+Python the tools run on:
+
+1. Finds the Windows embeddable Python matching the version and architecture of
+   the interpreter running the build: the zip named by `--embed-zip`, else a
+   copy cached in `build\runtime-cache`, else one downloaded from python.org
+   into that cache.
+2. Unpacks it into `build\runtime`.
+3. Rewrites its `._pth` file so `Lib\site-packages` is on the path. That file
+   decides `sys.path` outright and leaves a script's own folder off it, which
+   is why [`VoronTemps/app.py`](VoronTemps/app.py) adds its own folder itself.
+4. Installs [`requirements-tools.txt`](requirements-tools.txt) into
+   `Lib\site-packages` with the build interpreter's own pip.
+5. Proves the result: the runtime's `python.exe` must import all four
+   libraries, else the build stops.
+
+[`buildinstaller.py`](buildinstaller.py) then:
+
+1. Checks Nuitka is installed, before anything is touched.
+2. Stages the payload with
+   [`installer/build_payload.py`](installer/build_payload.py): the launcher
+   exe, the runtime, the tool folders, the shared modules the tools import from
+   the launcher root, `VERSION`, `LICENSE` and the configuration template,
+   zipped under `build\installer-stage`. A tool folder's saved webcam password
+   and logs are never shipped.
+3. Compiles [`installer/app.py`](installer/app.py) into one file carrying that
+   payload, the icon, the header mark and the licence.
+4. Moves it to `dist-installer\3D-Printer-Launcher-Setup.exe`.
+
+Everything staged sits under `build\`, which the gate's linters and the module
+size test skip, so the third-party code in the runtime is never read by them.
+
+The setup program follows the house model (Stellody's installer is the
+reference): one reading of the machine decides whether this run installs,
+updates, goes back a version or manages a matching install; work happens on its
+own progress screen; every path ends in a verdict. Before touching any file it
+checks for a running launcher and for any helper tool still running from the
+install's `runtime` folder, since a tool outlives a launcher that is ended by
+force. An update removes what the previous version shipped but keeps the saved
+webcam password and the tool logs. Each step is written to
+`%TEMP%\3d-printer-launcher-setup.log`.
+
 
 ## 5. Expected folder layout for releases
 
@@ -230,7 +295,7 @@ running as a Nuitka onefile executable, the launcher:
    three tool folders `qidi-temps/`, `qidiwebcamdrestart/` and `VoronTemps/`.
 3. Picks the first directory that contains all three.
 
-Two layouts are therefore supported out-of-the-box:
+These layouts are supported out-of-the-box:
 
 1. **Development / repo layout** (what you have in Git):
 
@@ -269,11 +334,27 @@ VoronTemps/
 venv/
 ```
 
-When publishing a new release, package `3D-Printer-Launcher.exe` together with the three tool
-folders and a pre-populated `venv/` if you want a fully self-contained
-distribution. If you prefer a lighter download, you can ship only `3D-Printer-Launcher.exe`
-and the tool folders and ask users to create the `venv` themselves as outlined
-in [`README.md`](README.md).
+3. **Installed layout** (what the setup program writes, section 4.4):
+
+   ```text
+   %LOCALAPPDATA%\Programs\3D Printer Launcher\
+     3D-Printer-Launcher.exe
+     moonraker.py, moonraker_client.py, webcam_credentials.py
+     VERSION, LICENSE, tools_config.example.json
+     qidi-temps\
+     qidiwebcamdrestart\
+     VoronTemps\
+     runtime\
+     _uninstall\3D-Printer-Launcher-Setup.exe
+   ```
+
+   The tools run on `runtime\python.exe`, which `AppSpec.tool_python` in
+   [`app_spec.py`](app_spec.py) prefers over any `venv`.
+
+When publishing a new release, attach `3D-Printer-Launcher-Setup.exe` from
+`dist-installer\`. It is the whole distribution: users need neither the tool
+folders nor a `venv` of their own. The download page links the asset by that
+name through GitHub's latest-release redirect, so the release must carry it.
 
 
 ## 6. Modifying or adding tools/printers

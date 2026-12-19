@@ -31,6 +31,9 @@ ignore = [
 "VoronTemps/app.py" = ["E402"]
 "qidi-temps/app.py" = ["E402"]
 "qidiwebcamdrestart/webcamdrestart.py" = ["E402"]
+# Run as a script, the setup program adds the repository root to sys.path
+# before the flat modules there can be imported.
+"installer/app.py" = ["E402"]
 # The test suite does the same to import the flat modules at the root.
 "tests/conftest.py" = ["E402"]
 "tests/test_ui_smoke.py" = ["E402"]

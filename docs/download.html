@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>Download 3D-Printer-Launcher for Windows | Getting started</title>
-    <meta name="description" content="Download the newest 3D-Printer-Launcher release for Windows 10 or 11, then set up the shared environment once and start your dashboards from one window.">
+    <meta name="description" content="Download the newest 3D-Printer-Launcher release for Windows 10 or 11, run the setup program once and start your dashboards from one window.">
     <meta name="keywords" content="3D printer launcher, Klipper temperature dashboard, Moonraker, Voron temps, Qidi temps, OBS browser source, printer temperature overlay, PySide6 launcher, Waitress Flask dashboard, 3D printing OBS overlay, free open source printer tool">
     <meta name="author" content="Oliver Ernster">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -29,7 +29,7 @@
 
     <!-- Open Graph -->
     <meta property="og:title" content="Download 3D-Printer-Launcher for Windows | Getting started">
-    <meta property="og:description" content="Download the newest 3D-Printer-Launcher release for Windows 10 or 11, then set up the shared environment once and start your dashboards from one window.">
+    <meta property="og:description" content="Download the newest 3D-Printer-Launcher release for Windows 10 or 11, run the setup program once and start your dashboards from one window.">
     <meta property="og:image" content="https://ernster.dev/3D-Printer-Launcher/filament-512.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="512">
@@ -43,7 +43,7 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Download 3D-Printer-Launcher for Windows | Getting started">
-    <meta name="twitter:description" content="Download the newest 3D-Printer-Launcher release for Windows 10 or 11, then set up the shared environment once and start your dashboards from one window.">
+    <meta name="twitter:description" content="Download the newest 3D-Printer-Launcher release for Windows 10 or 11, run the setup program once and start your dashboards from one window.">
     <meta name="twitter:image" content="https://ernster.dev/3D-Printer-Launcher/filament-512.png">
     <meta name="twitter:image:alt" content="3D-Printer-Launcher app icon">
 
@@ -521,11 +521,11 @@ footer a { white-space: nowrap; }
                     <div class="ico">🪟</div>
                     <h3>Windows</h3>
                     <p class="req">Windows 10 or 11, 64-bit</p>
-                    <a class="primary" href="https://github.com/oernster/3D-Printer-Launcher/releases/latest/download/3D-Printer-Launcher.exe">
+                    <a class="primary" href="https://github.com/oernster/3D-Printer-Launcher/releases/latest/download/3D-Printer-Launcher-Setup.exe">
                         Download for Windows</a>
-                    <p class="meta" data-asset="3D-Printer-Launcher.exe">Portable executable (.exe)</p>
+                    <p class="meta" data-asset="3D-Printer-Launcher-Setup.exe">Setup program (.exe)</p>
                     <p class="meta">Windows may show a SmartScreen warning when you run this: <a href="/windows-smartscreen.html">here's why</a>.</p>
-                    <p class="how">No installer: save it anywhere and run it.</p>
+                    <p class="how">Installs for your account only, with no administrator rights. The helper tools bring their own Python, so there is nothing else to install.</p>
                 </div>
             </div>
             <p class="dl-links">
@@ -542,11 +542,10 @@ footer a { white-space: nowrap; }
         <!-- Getting started -->
         <section class="section" id="start" aria-labelledby="start-h">
             <h2 id="start-h">Getting started</h2>
-            <p class="lead">Download once, set up a shared environment once, then it is all buttons.</p>
+            <p class="lead">Run the setup program once, add your printers, then it is all buttons.</p>
 
             <ol class="steps">
-                <li>Download the latest Windows <strong>.exe</strong> from the GitHub Releases page and keep it next to the <code>qidi-temps</code>, <code>VoronTemps</code> and <code>qidiwebcamdrestart</code> folders.</li>
-                <li>Install <strong>Python 3.11+</strong>, then create the shared <code>venv</code> once and <code>pip install -r requirements.txt</code>. The launcher uses that environment automatically.</li>
+                <li>Download and run the <strong>setup program</strong>. It installs the launcher, the three helper tools and the Python they run on, then adds a Start Menu entry.</li>
                 <li>Open <strong>Manage printers</strong> to point each card at your printer's Moonraker host, API port and dashboard port.</li>
                 <li>Press <strong>Start</strong> on a card, open the dashboard URL in a browser to check it, then add it to OBS as a Browser Source.</li>
             </ol>
@@ -584,7 +583,7 @@ footer a { white-space: nowrap; }
             "@id": "https://ernster.dev/3D-Printer-Launcher/download.html#webpage",
             "url": "https://ernster.dev/3D-Printer-Launcher/download.html",
             "name": "Download 3D-Printer-Launcher for Windows | Getting started",
-            "description": "Download the newest 3D-Printer-Launcher release for Windows 10 or 11, then set up the shared environment once and start your dashboards from one window.",
+            "description": "Download the newest 3D-Printer-Launcher release for Windows 10 or 11, run the setup program once and start your dashboards from one window.",
             "inLanguage": "en-GB",
             "isPartOf": { "@id": "https://ernster.dev/3D-Printer-Launcher/#website" },
             "about": { "@id": "https://ernster.dev/3D-Printer-Launcher/#app" }
