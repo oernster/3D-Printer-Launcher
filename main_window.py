@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 
 from app_spec import BASE_DIR, AppSpec
 from config import config_path, enabled_specs
+from credits import OPEN_SOURCE_CREDITS
 from manage_tools_dialog import ManageToolsDialog
 from runner_widget import AppRunner
 from styles import build_styles
@@ -272,12 +273,13 @@ class MainWindow(QMainWindow):
         QDesktopServices.openUrl(folder.as_uri())
 
     def show_about(self) -> None:
-        """Show the version and where the live configuration is kept."""
+        """Show the version, where the configuration is kept and the credits."""
 
         QMessageBox.about(
             self,
             f"About {APP_NAME}",
-            f"{APP_NAME} {__version__}\n\nConfiguration: {config_path()}",
+            f"{APP_NAME} {__version__}\n\nConfiguration: {config_path()}"
+            f"\n\nOpen source credits:\n{OPEN_SOURCE_CREDITS}",
         )
 
     def open_manage_tools(self) -> None:
