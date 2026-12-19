@@ -111,7 +111,7 @@ def main() -> int:
     if not host:
         logger.error(
             "No printer address configured. Set the printer's host in the "
-            "launcher (Manage printers / tools) or pass --host."
+            "launcher (Manage Printers / Tools) or pass --host."
         )
         return 1
 
@@ -119,7 +119,7 @@ def main() -> int:
     if not password:
         logger.error(
             "No SSH password available. Enter one in the launcher under "
-            "Manage printers / tools (which writes %s) or set %s.",
+            "Manage Printers / Tools (which writes %s) or set %s.",
             TOOL_DIR / CREDENTIALS_FILENAME,
             PASSWORD_ENV_VAR,
         )

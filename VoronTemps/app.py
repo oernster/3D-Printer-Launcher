@@ -129,7 +129,7 @@ def main() -> int:
     if not moonraker_url:
         logger.error(
             "No Moonraker address configured. Set the printer's host in the "
-            "launcher (Manage printers / tools) or pass --moonraker-url."
+            "launcher (Manage Printers / Tools) or pass --moonraker-url."
         )
         return 1
 

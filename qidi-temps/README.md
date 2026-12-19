@@ -6,7 +6,7 @@ A small web page showing a Qidi printer's extruder, bed and chamber temperatures
 
 ## Running it from the launcher
 
-Most people never run this folder by hand. Add or edit the printer in the launcher's **Manage printers / tools** dialog, then press **Start** on its card; the launcher passes the Moonraker address and the dashboard port in. See the main [`README.md`](../README.md).
+Most people never run this folder by hand. Add or edit the printer in the launcher's **Manage Printers / Tools** dialog, then press **Start** on its card; the launcher passes the Moonraker address and the dashboard port in. See the main [`README.md`](../README.md).
 
 ## Running it on its own
 

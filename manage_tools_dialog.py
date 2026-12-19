@@ -54,7 +54,7 @@ class ManageToolsDialog(QDialog):
 
     def __init__(self, parent=None, on_saved: Callable[[], None] | None = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Manage printers / tools")
+        self.setWindowTitle("Manage Printers / Tools")
         self.resize(DIALOG_WIDTH, DIALOG_HEIGHT)
 
         self._tools: list[ToolEntry] = load_tools_config()

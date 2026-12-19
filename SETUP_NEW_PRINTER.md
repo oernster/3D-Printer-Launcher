@@ -24,7 +24,7 @@ If you just want the launcher to talk to another printer, you usually **do not**
 need to edit any Python or HTML.
 
 1. Open the launcher.
-2. Click **Manage printers / tools**.
+2. Click **Manage Printers / Tools**.
 3. Click **Add**.
 4. Set:
    - **Label** (any name you like)
@@ -499,7 +499,7 @@ that is **ignored by version control**.
 
 2. The printer's address is **not** edited into the script. The helper takes
    it from the same place as every other tool: the **Moonraker IP/host** field
-   on that tool's card in **Manage printers / tools**. The launcher passes it
+   on that tool's card in **Manage Printers / Tools**. The launcher passes it
    through and you can override it by hand with `--host` when running the
    script directly.
 
@@ -528,7 +528,7 @@ If you want a completely separate overlay (e.g. for a second Voron):
    - Change the visible labels to match your new sensors.
    - Ensure the JS key names match the JSON keys from your modified backend.
 
-4. Register the new tool in the launcher using the "Manage printers / tools"
+4. Register the new tool in the launcher using the "Manage Printers / Tools"
    dialog (or by editing `tools_config.json` directly), pointing `project_dir`
    to your new folder and `script` to your Flask app.
 
@@ -536,7 +536,7 @@ With the latest launcher, you normally do **not** need to create additional
 dashboard folders just to add another Klipper printer. Instead you can:
 
 1. Reuse the existing `VoronTemps/` backend and HTML.
-2. Open the launcher and use **Manage printers / tools** to add a new entry
+2. Open the launcher and use **Manage Printers / Tools** to add a new entry
     pointing at `VoronTemps/app.py` with a different label, Moonraker host, API
     port and dashboard port.
 

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtGui import QAction, QDesktopServices, QIcon
+from PySide6.QtGui import QDesktopServices, QIcon
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -21,6 +21,7 @@ from app_spec import BASE_DIR, AppSpec
 from config import config_path, enabled_specs
 from credits import OPEN_SOURCE_CREDITS
 from manage_tools_dialog import ManageToolsDialog
+from menus import MenuActions, build_menus
 from runner_widget import AppRunner
 from styles import DARK, LIGHT, THEME_GLYPHS, build_styles, theme_image
 from version import APP_NAME, __version__
@@ -195,41 +196,20 @@ class MainWindow(QMainWindow):
         root.addWidget(splitter)
         self.setCentralWidget(central)
 
-        # Menu. Kept as an attribute so the entrypoint's update-check
-        # installer can add its entry without this module importing it.
-        menu = self.menuBar().addMenu("Tools")
-        self.tools_menu = menu
+        # The About menu is kept so the entrypoint's update check can add its
+        # entry last without this module importing it.
+        self.about_menu = build_menus(
+            self,
+            MenuActions(
+                open_development_folder=self.open_dev_folder,
+                open_configuration_folder=self.open_config_folder,
+                manage_printers=self.open_manage_tools,
+                toggle_theme=self.toggle_theme,
+                view_licence=self.open_license,
+                about=self.show_about,
+            ),
+        )
         self.update_controller = None
-
-        act_open_dev = QAction("Open Development folder", self)
-        act_open_dev.triggered.connect(self.open_dev_folder)
-        menu.addAction(act_open_dev)
-
-        # Configuration / management
-        act_manage = QAction("Manage printers / tools", self)
-        act_manage.triggered.connect(self.open_manage_tools)
-        menu.addAction(act_manage)
-
-        act_open_config = QAction("Open configuration folder", self)
-        act_open_config.triggered.connect(self.open_config_folder)
-        menu.addAction(act_open_config)
-
-        # License link (opens the bundled LGPLv3 LICENSE file)
-        act_license = QAction("View LGPL-3 License", self)
-        act_license.triggered.connect(self.open_license)
-        menu.addAction(act_license)
-
-        act_about = QAction(f"About {APP_NAME}", self)
-        act_about.triggered.connect(self.show_about)
-        menu.addAction(act_about)
-
-        menu.addSeparator()
-        act_light = QAction("Light mode", self)
-        act_dark = QAction("Dark mode", self)
-        act_light.triggered.connect(lambda: self.set_theme(LIGHT))
-        act_dark.triggered.connect(lambda: self.set_theme(DARK))
-        menu.addAction(act_light)
-        menu.addAction(act_dark)
 
         # Apply initial theme once UI is wired up
         self.set_theme(self.theme)
@@ -249,6 +229,11 @@ class MainWindow(QMainWindow):
             for btn in (self.btn_light, self.btn_dark):
                 btn.style().unpolish(btn)
                 btn.style().polish(btn)
+
+    def toggle_theme(self) -> None:
+        """Switch to whichever theme is not showing."""
+
+        self.set_theme(LIGHT if self.theme == DARK else DARK)
 
     def append_log(self, app_name: str, text: str) -> None:
         if text.strip() and "\n" not in text.strip("\n"):

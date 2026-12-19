@@ -124,17 +124,16 @@ class UpdateCheckController(QObject):
 
 
 def install_update_check(window, service: UpdateService) -> UpdateCheckController:
-    """Attach the controller to ``window`` and add the Tools menu entry.
+    """Attach the controller to ``window`` and add the About menu entry.
 
     Called by the entrypoint only, so a window built in a test carries no
-    timers and makes no network calls.
+    timers and makes no network calls. The entry goes last in the About menu.
     """
     controller = UpdateCheckController(window, service)
     window.update_controller = controller
-    menu = getattr(window, "tools_menu", None)
+    menu = getattr(window, "about_menu", None)
     if menu is not None:
         action = QAction(MENU_ITEM_TEXT, window)
         action.triggered.connect(controller.check_manually)
-        menu.addSeparator()
         menu.addAction(action)
     return controller

@@ -13,12 +13,13 @@ the setup program from this repository's GitHub Releases page and follow
 - Tool specification and path handling: [`app_spec.py`](app_spec.py)
 - Persistent tool/printer config model: [`config.py`](config.py) (see `ToolEntry`, `load_tools_config()`)
 - Main window UI: [`main_window.py`](main_window.py)
+- The menu bar (File, Settings, About), its order and its wording: [`menus.py`](menus.py)
 - Per-tool runner widget: [`runner_widget.py`](runner_widget.py)
 - Tools/printers management dialog: [`manage_tools_dialog.py`](manage_tools_dialog.py)
 - The dialog's per-entry editor form: [`tool_form.py`](tool_form.py)
 - Webcam helper credentials file handling: [`webcam_credentials.py`](webcam_credentials.py)
 - Update check, Qt-free half (version logic, GitHub adapter, skip persistence): [`update_check.py`](update_check.py)
-- Update check, Qt half (timers, worker thread, prompt, Tools menu entry): [`update_check_ui.py`](update_check_ui.py); installed by the entrypoint only, so windows built in tests never start timers or touch the network
+- Update check, Qt half (timers, worker thread, prompt, About menu entry): [`update_check_ui.py`](update_check_ui.py); installed by the entrypoint only, so windows built in tests never start timers or touch the network
 - Shared styling: [`styles.py`](styles.py)
 - Builds the launcher exe: [`buildexe.py`](buildexe.py)
 - Builds the setup program, private runtime included: [`buildinstaller.py`](buildinstaller.py)
@@ -62,7 +63,7 @@ holds a version string:
 - [`pyproject.toml`](pyproject.toml) declares it dynamically from the same
   file.
 - Both build scripts read it and stamp it into the executable's metadata.
-- The application shows it in the window title and under **Tools → About**, so
+- The application shows it in the window title and under **About → About**, so
   a bug report can carry it.
 
 To release, change `VERSION` and nothing else.
@@ -325,7 +326,7 @@ Available tools/printers are configured through the Manage dialog and the
 per-user configuration file, not hard-coded in `main.py`.
 
 Non-programmer note: if your goal is just "add my printer", use the launcher UI
-(Manage printers/tools). You only need the sections below if you want to share a
+(Settings → Manage Printers / Tools). You only need the sections below if you want to share a
 pre-made configuration or you are changing what sensors the dashboards
 display.
 
@@ -337,7 +338,7 @@ The live configuration is per user and is **not** in the repository:
 - Everything else: `$XDG_CONFIG_HOME/3D-Printer-Launcher/tools_config.json`,
   falling back to `~/.config/3D-Printer-Launcher/tools_config.json`
 
-**Tools → Open configuration folder** opens it. Set the
+**File → Open Configuration Folder** opens it. Set the
 `PRINTER_LAUNCHER_CONFIG_DIR` environment variable to override the location,
 which is what the tests do.
 
@@ -372,7 +373,7 @@ load.
 
 For most cases you should prefer the UI:
 
-- Open **Tools → Manage printers / tools** or click **Manage printers** in the
+- Open **Settings → Manage Printers / Tools** or click **Manage printers** in the
   top bar.
 - Edit the fields as described in the main [`README.md`](README.md).
 - Press **Save changes**: the launcher reloads the config and rebuilds its
@@ -393,7 +394,7 @@ module a tool imports is missing from the payload.
 ## 7. Licensing
 
 The project's license is stored in [`LICENSE`](LICENSE). The launcher UI
-includes a "View LGPL-3 License" action wired up in
+includes an **About → View licence** action wired up in
 `MainWindow.open_license()` in [`main_window.py`](main_window.py), which simply opens that
 file in the system viewer.
 

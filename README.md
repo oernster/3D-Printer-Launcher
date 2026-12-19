@@ -30,7 +30,7 @@ printers/tools and their Moonraker settings is configurable from the UI.
 
 The launcher also checks for updates: shortly after launch and once a day
 while running, it asks GitHub anonymously whether a newer published release
-exists, with Tools > Check for updates doing the same on demand. If one is
+exists, with About > Check for updates doing the same on demand. If one is
 found you choose Download, Skip this version or Later; a skipped version
 never prompts again and a failed check stays silent. Beyond that check and
 the Moonraker traffic on your own network, the launcher makes no other
@@ -144,7 +144,7 @@ UI.
 
 1. Start the 3D-Printer-Launcher.
 2. Click **Manage printers** in the top bar or use the menu:
-   **Tools → Manage printers / tools**. This opens
+   **Settings → Manage Printers / Tools**. This opens
    [`manage_tools_dialog.py`](manage_tools_dialog.py).
 3. In the left list select an existing printer/tool or click **Add** to create
    a new one.
@@ -180,7 +180,7 @@ update cannot overwrite it:
 - Windows: `%APPDATA%\3D-Printer-Launcher\tools_config.json`
 - macOS and Linux: `~/.config/3D-Printer-Launcher/tools_config.json`
 
-**Tools → Open configuration folder** opens that location for you. It is
+**File → Open Configuration Folder** opens that location for you. It is
 created on first run from the shipped
 [`tools_config.example.json`](tools_config.example.json) template, which
 contains placeholder addresses only, so a fresh install never points at
@@ -197,7 +197,7 @@ themselves, see [`SETUP_NEW_PRINTER.md`](SETUP_NEW_PRINTER.md).
 The main window is implemented by
 [`main_window.py`](main_window.py), which creates one runner card per enabled
 tool in your configuration. The title bar shows the version you are running
-and **Tools → About** repeats it alongside the path to your configuration
+and **About → About** repeats it alongside the path to your configuration
 file, which is worth quoting in any bug report, then lists the open source
 credits: each library the launcher and its tools are built with, with its
 licence.
@@ -224,6 +224,14 @@ The top bar provides:
 - **Sun / moon**: two buttons wearing the sun and moon artwork switch between
   the light and dark themes; the one in use is highlighted (see
   `MainWindow.set_theme()`)
+
+The menu bar holds three menus:
+
+- **File**: Open Development Folder (where the launcher and its tools live)
+  and Open Configuration Folder (where your printer list is kept).
+- **Settings**: Manage Printers / Tools and Light/Dark mode, which switches to
+  whichever theme is not showing.
+- **About**: View licence, About and Check for updates.
 
 The right-hand pane shows merged live output from all running tools. Each line
 is prefixed with the tool name by

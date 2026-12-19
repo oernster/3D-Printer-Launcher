@@ -85,6 +85,60 @@ class TestMainWindow:
         assert window.btn_start_all.isEnabled()
 
 
+def _menu_layout(window):
+    """Each top-level menu's title with the text of its entries, in order."""
+    return [
+        (menu_action.text(), [a.text() for a in menu_action.menu().actions()])
+        for menu_action in window.menuBar().actions()
+    ]
+
+
+class TestMenus:
+    """File, Settings, About: each holding exactly its own entries."""
+
+    def test_the_menu_bar_reads_file_settings_about(self, qt_app, populated_config):
+        import menus
+        from main_window import MainWindow
+
+        assert _menu_layout(MainWindow()) == [
+            (
+                menus.FILE_MENU,
+                [menus.OPEN_DEVELOPMENT_FOLDER, menus.OPEN_CONFIGURATION_FOLDER],
+            ),
+            (menus.SETTINGS_MENU, [menus.MANAGE_PRINTERS, menus.TOGGLE_THEME]),
+            (menus.ABOUT_MENU, [menus.VIEW_LICENCE, menus.ABOUT]),
+        ]
+
+    def test_the_theme_entry_flips_the_theme_each_time(self, qt_app, populated_config):
+        from main_window import MainWindow
+        from styles import DARK, LIGHT
+
+        window = MainWindow()
+        window.set_theme(DARK)
+        window.toggle_theme()
+        assert window.theme == LIGHT
+        window.toggle_theme()
+        assert window.theme == DARK
+
+    def test_check_for_updates_comes_last_in_about(self, qt_app, populated_config):
+        import menus
+        from main_window import MainWindow
+        from update_check import UpdateService, platform_key_for
+        from update_check_ui import MENU_ITEM_TEXT, install_update_check
+
+        class SilentSource:
+            def latest_release(self):
+                return None
+
+        window = MainWindow()
+        install_update_check(
+            window, UpdateService(SilentSource(), "0.0.0", platform_key_for("win32"))
+        )
+        about = dict(_menu_layout(window))[menus.ABOUT_MENU]
+        assert about == [menus.VIEW_LICENCE, menus.ABOUT, MENU_ITEM_TEXT]
+        window.update_controller._recheck_timer.stop()
+
+
 class TestThemeArtwork:
     """The light and dark buttons wear the sun and moon, which the build ships."""
 

@@ -7,7 +7,7 @@
     "Windows, $XDG_CONFIG_HOME/3D-Printer-Launcher/tools_config.json (or",
     "~/.config/3D-Printer-Launcher/tools_config.json) elsewhere.",
     "Set moonraker_host to your printer's hostname or IP address, either by",
-    "editing the copy or through Manage printers / tools in the application.",
+    "editing the copy or through Manage Printers / Tools in the application.",
     "The Moonraker query URL is derived from moonraker_host and",
     "moonraker_api_port, so there is no separate URL to keep in step."
   ],
