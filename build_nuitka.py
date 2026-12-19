@@ -26,6 +26,11 @@ ICON_FILENAME = "filament.ico"
 
 ENTRY_SCRIPT = "main.py"
 
+# The executable's file name. Without it Nuitka names the binary after the
+# entry script (main.exe); APP_NAME carries spaces, so the file name is its own
+# hyphenated constant rather than derived from it.
+OUTPUT_FILENAME = "3D-Printer-Launcher.exe"
+
 # Windows PE metadata wants four numeric components; VERSION carries three.
 PE_VERSION_COMPONENTS = 4
 
@@ -63,6 +68,7 @@ def build_command() -> list[str]:
         f"--file-description={DESCRIPTION}",
         "--follow-imports",
         "--output-dir=dist",
+        f"--output-filename={OUTPUT_FILENAME}",
         ENTRY_SCRIPT,
     ]
 

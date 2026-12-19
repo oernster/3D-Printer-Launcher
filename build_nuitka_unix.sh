@@ -77,7 +77,8 @@ echo "Building 3D Printer Launcher ${APP_VERSION} with Nuitka..." 1>&2
   --file-description="Launcher for Klipper printer dashboards and helper tools" \
   --follow-imports \
   --output-dir=dist \
+  --output-filename=3D-Printer-Launcher \
   main.py
 
 echo 1>&2
-echo "If the build succeeded, your single-file executable is in dist/main" 1>&2
+echo "If the build succeeded, your single-file executable is dist/3D-Printer-Launcher" 1>&2

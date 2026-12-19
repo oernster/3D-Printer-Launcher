@@ -172,11 +172,12 @@ python build_nuitka.py
      from the `VERSION` file
    - `--follow-imports`
    - `--output-dir=dist`
+   - `--output-filename=3D-Printer-Launcher.exe`
    - Entry script: [`main.py`](main.py)
 
 This file holds the one definition of the Windows build.
 
-On success you will get `dist\main.exe`.
+On success you will get `dist\3D-Printer-Launcher.exe`.
 
 ### 4.2 Windows (batch file)
 
@@ -189,7 +190,7 @@ build_nuitka.cmd
 ```
 
 It is a thin wrapper that runs [`build_nuitka.py`](build_nuitka.py), so it
-cannot drift from section 4.1. It produces the same `dist\main.exe`.
+cannot drift from section 4.1. It produces the same `dist\3D-Printer-Launcher.exe`.
 
 ### 4.3 macOS and generic Unix
 
@@ -215,8 +216,8 @@ present (`apt`, `dnf`, `pacman`, `xbps-install`, `zypper` or `brew`) and
 prints the right system prerequisites for that machine, so Debian, Fedora,
 RHEL, Arch, Void, openSUSE and macOS are all covered by the same file.
 
-On success you will get `dist/main` (an ELF or Mach-O binary depending on the
-host OS).
+On success you will get `dist/3D-Printer-Launcher` (an ELF or Mach-O binary
+depending on the host OS).
 
 
 ## 5. Expected folder layout for releases
@@ -251,7 +252,7 @@ Two layouts are therefore supported out-of-the-box:
 
    ```text
    dist/
-     main.exe
+     3D-Printer-Launcher.exe
    qidi-temps/
    qidiwebcamdrestart/
    VoronTemps/
@@ -261,16 +262,16 @@ Two layouts are therefore supported out-of-the-box:
 or alternatively:
 
 ```text
-main.exe
+3D-Printer-Launcher.exe
 qidi-temps/
 qidiwebcamdrestart/
 VoronTemps/
 venv/
 ```
 
-When publishing a new release, package `main.exe` together with the three tool
+When publishing a new release, package `3D-Printer-Launcher.exe` together with the three tool
 folders and a pre-populated `venv/` if you want a fully self-contained
-distribution. If you prefer a lighter download, you can ship only `main.exe`
+distribution. If you prefer a lighter download, you can ship only `3D-Printer-Launcher.exe`
 and the tool folders and ask users to create the `venv` themselves as outlined
 in [`README.md`](README.md).
 

@@ -25,13 +25,13 @@ def _compute_base_dir() -> Path:
         exe_dir = Path(sys.argv[0]).resolve().parent
 
         # When built with Nuitka onefile, you currently get:
-        #   dist/main.exe
+        #   dist/3D-Printer-Launcher.exe
         #   qidi-temps/
         #   qidiwebcamdrestart/
         #   VoronTemps/
         # i.e. the project folders live *next to* ``dist``, not inside it.
         # When you later ship the app, you might instead place
-        # ``main.exe`` directly alongside those folders.
+        # ``3D-Printer-Launcher.exe`` directly alongside those folders.
         #
         # To support both layouts, we probe `exe_dir` first, then its
         # parent and pick the first one that actually contains the
