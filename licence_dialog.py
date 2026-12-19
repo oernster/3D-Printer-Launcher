@@ -1,4 +1,8 @@
-"""The licence the setup program carries, shown with a line saying whose it is."""
+"""A licence text shown under a line saying whose it is.
+
+The launcher's View licence and the setup program's Licence button both
+open it.
+"""
 
 from __future__ import annotations
 
@@ -16,7 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 LICENCE_HEIGHT_PX = 640
-MISSING_TEXT = "The licence text is missing from this setup file."
+MISSING_TEXT = "The licence text could not be found."
 SIDES = 2  # a frame or a margin is paid on the left and again on the right
 
 

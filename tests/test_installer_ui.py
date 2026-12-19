@@ -28,8 +28,8 @@ from installer import (
     wording,
 )
 from installer.app import SetupWindow
-from installer.licence import SIDES, LicenceDialog
 from installer.steplog import StepLog
+from licence_dialog import SIDES, LicenceDialog
 from styles import DARK, DARK_GLYPH, LIGHT, LIGHT_GLYPH
 from version import read_version
 

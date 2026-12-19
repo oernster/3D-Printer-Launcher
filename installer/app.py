@@ -49,10 +49,10 @@ from installer import (
     wording,
 )
 from installer.footer import DANGER, PRIMARY, Action, Footer
-from installer.licence import LicenceDialog
 from installer.performing import Performing
 from installer.route import Route, route_for
 from installer.steplog import StepLog
+from licence_dialog import LicenceDialog
 from styles import DARK
 from version import APP_DESCRIPTION, APP_NAME, read_version
 

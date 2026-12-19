@@ -20,11 +20,19 @@ from PySide6.QtWidgets import (
 from app_spec import BASE_DIR, AppSpec
 from config import config_path, enabled_specs
 from credits import OPEN_SOURCE_CREDITS
+from licence_dialog import LicenceDialog
 from manage_tools_dialog import ManageToolsDialog
 from menus import MenuActions, build_menus
 from runner_widget import AppRunner
 from styles import DARK, LIGHT, THEME_GLYPHS, build_styles, theme_image
-from version import APP_NAME, __version__
+from version import APP_NAME, AUTHOR, COPYRIGHT_YEAR, __version__
+
+# The licence the launcher ships beside itself; the line shown above it.
+LICENCE_FILENAME = "LICENSE"
+LICENCE_NOTE = (
+    f"{APP_NAME} is released under the LGPL-3.0 below. The libraries listed "
+    "under About > About keep their own licences."
+)
 
 # Default window geometry, in logical pixels.
 MIN_WINDOW_WIDTH = 980
@@ -264,11 +272,11 @@ class MainWindow(QMainWindow):
             QDesktopServices.openUrl(dev.as_uri())
 
     def open_license(self) -> None:
-        """Open the LGPL-3 license file in the system viewer."""
+        """Show the LGPL-3.0 text in a dialog of the launcher's own."""
 
-        lic = BASE_DIR / "LICENSE"
-        if lic.exists():
-            QDesktopServices.openUrl(lic.as_uri())
+        LicenceDialog(
+            f"{APP_NAME} licence", BASE_DIR / LICENCE_FILENAME, LICENCE_NOTE, self
+        ).exec()
 
     def open_config_folder(self) -> None:
         """Open the per-user folder holding the live configuration."""
@@ -283,7 +291,8 @@ class MainWindow(QMainWindow):
         QMessageBox.about(
             self,
             f"About {APP_NAME}",
-            f"{APP_NAME} {__version__}\n\nConfiguration: {config_path()}"
+            f"{APP_NAME} {__version__}\nby {AUTHOR}\n© {AUTHOR} {COPYRIGHT_YEAR}"
+            f"\n\nConfiguration: {config_path()}"
             f"\n\nOpen source credits:\n{OPEN_SOURCE_CREDITS}",
         )
 

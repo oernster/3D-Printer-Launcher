@@ -197,10 +197,11 @@ themselves, see [`SETUP_NEW_PRINTER.md`](SETUP_NEW_PRINTER.md).
 The main window is implemented by
 [`main_window.py`](main_window.py), which creates one runner card per enabled
 tool in your configuration. The title bar shows the version you are running
-and **About → About** repeats it alongside the path to your configuration
-file, which is worth quoting in any bug report, then lists the open source
-credits: each library the launcher and its tools are built with, with its
-licence.
+and **About → About** repeats it with the author and copyright, alongside the
+path to your configuration file, which is worth quoting in any bug report. It
+then lists the open source credits: each library the launcher and its tools are
+built with, with its licence. **About → View licence** shows the LGPL-3.0 text
+in a dialog of the launcher's own.
 
 Each card shows:
 

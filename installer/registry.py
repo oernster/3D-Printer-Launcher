@@ -12,10 +12,9 @@ import pathlib
 
 from installer.paths import UNINSTALL_FLAG
 from installer.plan import InstallPlan
-from version import APP_NAME, EXE_NAME
+from version import APP_NAME, AUTHOR, EXE_NAME
 
 REGISTRY_ROOT = r"Software\Microsoft\Windows\CurrentVersion\Uninstall"
-PUBLISHER = "Oliver Ernster"
 BYTES_PER_KIB = 1024
 RECORDED = ("DisplayVersion", "InstallLocation")
 
@@ -39,7 +38,7 @@ def entry_values(plan: InstallPlan, uninstaller: pathlib.Path) -> dict[str, str]
         "InstallLocation": str(plan.target),
         "UninstallString": f'"{uninstaller}" {UNINSTALL_FLAG}',
         "DisplayIcon": str(plan.target / EXE_NAME),
-        "Publisher": PUBLISHER,
+        "Publisher": AUTHOR,
     }
 
 

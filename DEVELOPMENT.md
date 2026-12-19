@@ -14,6 +14,7 @@ the setup program from this repository's GitHub Releases page and follow
 - Persistent tool/printer config model: [`config.py`](config.py) (see `ToolEntry`, `load_tools_config()`)
 - Main window UI: [`main_window.py`](main_window.py)
 - The menu bar (File, Settings, About), its order and its wording: [`menus.py`](menus.py)
+- The licence dialog, shared with the setup program: [`licence_dialog.py`](licence_dialog.py)
 - Per-tool runner widget: [`runner_widget.py`](runner_widget.py)
 - Tools/printers management dialog: [`manage_tools_dialog.py`](manage_tools_dialog.py)
 - The dialog's per-entry editor form: [`tool_form.py`](tool_form.py)
@@ -395,8 +396,10 @@ module a tool imports is missing from the payload.
 
 The project's license is stored in [`LICENSE`](LICENSE). The launcher UI
 includes an **About → View licence** action wired up in
-`MainWindow.open_license()` in [`main_window.py`](main_window.py), which simply opens that
-file in the system viewer.
+`MainWindow.open_license()` in [`main_window.py`](main_window.py), which shows
+that file in the launcher's own dialog. The dialog is
+[`licence_dialog.py`](licence_dialog.py), shared with the setup program's
+Licence button and sized to the licence's longest line.
 
 When redistributing binaries you must ship that license file alongside your
 executable to comply with the LGPL-3 terms.

@@ -21,6 +21,13 @@ APP_DESCRIPTION = "Launcher for Klipper printer dashboards and helper tools"
 # with it and the setup program finds, starts and closes the exe by it.
 EXE_NAME = "3D-Printer-Launcher.exe"
 
+# Who wrote it: the About box credits them, the setup program records them
+# as publisher and the build stamps them into the setup program.
+AUTHOR = "Oliver Ernster"
+
+# The year the About box's copyright line carries.
+COPYRIGHT_YEAR = 2026
+
 VERSION_FILENAME = "VERSION"
 
 FALLBACK_VERSION = "0.0.0-dev"

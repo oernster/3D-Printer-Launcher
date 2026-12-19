@@ -56,8 +56,7 @@ from installer.paths import (
     SETUP_NAME,
     STAGE_DIR,
 )
-from installer.registry import PUBLISHER
-from version import APP_NAME, VERSION_FILENAME, read_version
+from version import APP_NAME, AUTHOR, VERSION_FILENAME, read_version
 
 ROOT = Path(__file__).resolve().parent
 ENTRY = ROOT / "installer" / "app.py"
@@ -219,7 +218,7 @@ def command(version: str) -> list[str]:
         f"--windows-icon-from-ico={ICON_FILENAME}",
         f"--output-dir={BUILD_DIR}",
         f"--output-filename={SETUP_NAME}",
-        f"--company-name={PUBLISHER}",
+        f"--company-name={AUTHOR}",
         f"--product-name={APP_NAME} Setup",
         f"--file-version={numeric}",
         f"--product-version={numeric}",

@@ -6,7 +6,8 @@ project has actually suffered: a rename that left a name undefined and a
 dialog still written against an older configuration shape. Both raise on
 construction and both are invisible to a linter run alone.
 
-Anything that opens a modal dialog is deliberately not exercised here.
+A modal dialog is exercised by opening it for real and closing it from a
+zero-delay timer, which runs once its event loop has started.
 """
 
 from __future__ import annotations
@@ -137,6 +138,56 @@ class TestMenus:
         about = dict(_menu_layout(window))[menus.ABOUT_MENU]
         assert about == [menus.VIEW_LICENCE, menus.ABOUT, MENU_ITEM_TEXT]
         window.update_controller._recheck_timer.stop()
+
+
+def _read_modal(open_it, read):
+    """Run open_it, apply read to the modal dialog it shows, then close it.
+
+    The reading happens while the dialog is open, since QMessageBox.about
+    deletes its box as it closes.
+    """
+    from PySide6.QtCore import QTimer
+
+    seen = []
+
+    def close_it():
+        dialog = QtWidgets.QApplication.activeModalWidget()
+        seen.append(read(dialog))
+        dialog.reject()
+
+    timer = QTimer()
+    timer.setSingleShot(True)
+    timer.timeout.connect(close_it)
+    timer.start(0)
+    try:
+        open_it()
+    finally:
+        timer.stop()  # no dialog opened: never let it fire into a later test
+    assert seen, "no modal dialog was shown"
+    return seen[0]
+
+
+class TestAboutMenuDialogs:
+    """View licence and About both answer inside the launcher's own window."""
+
+    def test_view_licence_shows_the_licence_in_a_dialog(self, qt_app, populated_config):
+        from app_spec import BASE_DIR
+        from licence_dialog import LicenceDialog
+        from main_window import LICENCE_FILENAME, MainWindow
+
+        kind, text = _read_modal(
+            MainWindow().open_license,
+            lambda dialog: (type(dialog), dialog.body.toPlainText()),
+        )
+        assert kind is LicenceDialog
+        assert text == (BASE_DIR / LICENCE_FILENAME).read_text(encoding="utf-8")
+
+    def test_about_names_the_author_and_the_copyright(self, qt_app, populated_config):
+        from main_window import MainWindow
+        from version import AUTHOR, COPYRIGHT_YEAR
+
+        text = _read_modal(MainWindow().show_about, lambda dialog: dialog.text())
+        assert f"by {AUTHOR}\n© {AUTHOR} {COPYRIGHT_YEAR}" in text
 
 
 class TestThemeArtwork:
