@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtGui import QAction, QDesktopServices
+from PySide6.QtGui import QAction, QDesktopServices, QIcon
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -22,7 +22,7 @@ from config import config_path, enabled_specs
 from credits import OPEN_SOURCE_CREDITS
 from manage_tools_dialog import ManageToolsDialog
 from runner_widget import AppRunner
-from styles import DARK_GLYPH, LIGHT_GLYPH, build_styles
+from styles import DARK, LIGHT, THEME_GLYPHS, build_styles, theme_image
 from version import APP_NAME, __version__
 
 # Default window geometry, in logical pixels.
@@ -34,6 +34,30 @@ LEFT_PANEL_INITIAL_WIDTH = 500
 RIGHT_PANEL_INITIAL_WIDTH = 480
 LEFT_PANEL_MIN_WIDTH = 360
 
+# The light and dark buttons, in logical pixels: the artwork they wear and the
+# button around it.
+THEME_ICON_PX = 22
+THEME_BUTTON_WIDTH = 44
+THEME_BUTTON_HEIGHT = 36
+
+
+def theme_button(mode: str) -> QPushButton:
+    """A button choosing one appearance, wearing that appearance's artwork.
+
+    The glyph stands in when the image is missing, so the button is never blank.
+    """
+    button = QPushButton()
+    image = theme_image(mode)
+    if image.is_file():
+        button.setIcon(QIcon(str(image)))
+        button.setIconSize(QSize(THEME_ICON_PX, THEME_ICON_PX))
+    else:
+        button.setText(THEME_GLYPHS[mode])
+    button.setObjectName("IconButton")
+    button.setToolTip(f"Switch to the {mode} appearance")
+    button.setFixedSize(THEME_BUTTON_WIDTH, THEME_BUTTON_HEIGHT)
+    return button
+
 
 class MainWindow(QMainWindow):
     def __init__(self, specs: list[AppSpec] | None = None):
@@ -43,7 +67,7 @@ class MainWindow(QMainWindow):
         # on modern displays. This is roughly +6cm over the original height.
         self.setMinimumSize(QSize(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT))
 
-        self.theme = "dark"
+        self.theme = DARK
         self.setStyleSheet(build_styles(self.theme))
 
         # Log view
@@ -91,12 +115,8 @@ class MainWindow(QMainWindow):
         self.btn_stop_all.setObjectName("PrimaryButton")
         self.btn_manage_printers.setObjectName("PrimaryButton")
 
-        self.btn_light = QPushButton(LIGHT_GLYPH)
-        self.btn_dark = QPushButton(DARK_GLYPH)
-        self.btn_light.setObjectName("IconButton")
-        self.btn_dark.setObjectName("IconButton")
-        self.btn_light.setFixedSize(40, 34)
-        self.btn_dark.setFixedSize(40, 34)
+        self.btn_light = theme_button(LIGHT)
+        self.btn_dark = theme_button(DARK)
 
         self.btn_start_all.clicked.connect(self.start_all)
         self.btn_stop_all.clicked.connect(self.stop_all)
@@ -104,8 +124,8 @@ class MainWindow(QMainWindow):
         self.btn_clear.clicked.connect(self.log_view.clear)
         self.btn_manage_printers.clicked.connect(self.open_manage_tools)
 
-        self.btn_light.clicked.connect(lambda: self.set_theme("light"))
-        self.btn_dark.clicked.connect(lambda: self.set_theme("dark"))
+        self.btn_light.clicked.connect(lambda: self.set_theme(LIGHT))
+        self.btn_dark.clicked.connect(lambda: self.set_theme(DARK))
 
         # First row: main actions (start/stop/manage)
         topbar_main.addWidget(self.btn_start_all)
@@ -206,8 +226,8 @@ class MainWindow(QMainWindow):
         menu.addSeparator()
         act_light = QAction("Light mode", self)
         act_dark = QAction("Dark mode", self)
-        act_light.triggered.connect(lambda: self.set_theme("light"))
-        act_dark.triggered.connect(lambda: self.set_theme("dark"))
+        act_light.triggered.connect(lambda: self.set_theme(LIGHT))
+        act_dark.triggered.connect(lambda: self.set_theme(DARK))
         menu.addAction(act_light)
         menu.addAction(act_dark)
 
@@ -224,8 +244,8 @@ class MainWindow(QMainWindow):
 
         # Highlight active icon button so you can see current theme
         if hasattr(self, "btn_light") and hasattr(self, "btn_dark"):
-            self.btn_light.setProperty("active", theme == "light")
-            self.btn_dark.setProperty("active", theme == "dark")
+            self.btn_light.setProperty("active", theme == LIGHT)
+            self.btn_dark.setProperty("active", theme == DARK)
             for btn in (self.btn_light, self.btn_dark):
                 btn.style().unpolish(btn)
                 btn.style().polish(btn)

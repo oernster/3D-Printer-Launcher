@@ -174,6 +174,8 @@ python build_nuitka.py
    - `--windows-icon-from-ico=filament.ico`
    - `--product-name`, `--product-version` and `--file-version`, all derived
      from the `VERSION` file
+   - `--include-data-dir=assets=assets`, the sun and moon artwork the theme
+     buttons wear (named once in [`styles.py`](styles.py))
    - `--follow-imports`
    - `--output-dir=dist`
    - `--output-filename=3D-Printer-Launcher.exe`

@@ -17,6 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from styles import ASSETS_DIR_NAME
 from version import APP_DESCRIPTION, APP_NAME, EXE_NAME, __version__
 
 REPO_ROOT = Path(__file__).resolve().parent
@@ -64,6 +65,8 @@ def build_command() -> list[str]:
         f"--product-version={stamped}",
         f"--file-version={stamped}",
         f"--file-description={APP_DESCRIPTION}",
+        # The theme artwork, unpacked beside the modules that read it.
+        f"--include-data-dir={ASSETS_DIR_NAME}={ASSETS_DIR_NAME}",
         "--follow-imports",
         "--output-dir=dist",
         f"--output-filename={OUTPUT_FILENAME}",

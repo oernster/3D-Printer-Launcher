@@ -1,14 +1,29 @@
 # styles.py
 from __future__ import annotations
 
+from pathlib import Path
+
 # The two appearances, by the names THEMES is keyed on.
 DARK = "dark"
 LIGHT = "light"
 
 # The artwork for each appearance: the launcher's theme buttons wear these and
-# the setup program's toggle shows the one it would switch to.
+# the setup program's toggle shows the one it would switch to. The images live
+# in assets/ beside this module, which a onefile build unpacks alongside it; the
+# glyphs stand in wherever an image is missing.
+ASSETS_DIR_NAME = "assets"
+LIGHT_MODE_IMAGE = "light-mode.png"
+DARK_MODE_IMAGE = "dark-mode.png"
 LIGHT_GLYPH = "☀"
 DARK_GLYPH = "🌙"
+THEME_IMAGES = {LIGHT: LIGHT_MODE_IMAGE, DARK: DARK_MODE_IMAGE}
+THEME_GLYPHS = {LIGHT: LIGHT_GLYPH, DARK: DARK_GLYPH}
+
+
+def theme_image(mode: str) -> Path:
+    """Where the artwork for one appearance sits, whether or not it is there."""
+    return Path(__file__).resolve().parent / ASSETS_DIR_NAME / THEME_IMAGES[mode]
+
 
 THEMES = {
     "dark": {

@@ -75,6 +75,7 @@ echo "Building 3D Printer Launcher ${APP_VERSION} with Nuitka..." 1>&2
   --product-version="${PRODUCT_VERSION}" \
   --file-version="${PRODUCT_VERSION}" \
   --file-description="Launcher for Klipper printer dashboards and helper tools" \
+  --include-data-dir=assets=assets \
   --follow-imports \
   --output-dir=dist \
   --output-filename=3D-Printer-Launcher \

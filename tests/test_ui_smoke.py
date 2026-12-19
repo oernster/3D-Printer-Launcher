@@ -85,6 +85,46 @@ class TestMainWindow:
         assert window.btn_start_all.isEnabled()
 
 
+class TestThemeArtwork:
+    """The light and dark buttons wear the sun and moon, which the build ships."""
+
+    def test_both_images_sit_where_the_launcher_looks(self):
+        from styles import DARK, LIGHT, theme_image
+
+        for mode in (LIGHT, DARK):
+            assert theme_image(mode).is_file(), mode
+
+    def test_the_build_carries_the_folder_they_sit_in(self):
+        from build_nuitka import build_command
+        from styles import ASSETS_DIR_NAME
+
+        wanted = f"--include-data-dir={ASSETS_DIR_NAME}={ASSETS_DIR_NAME}"
+        assert wanted in build_command()
+
+    def test_the_buttons_wear_the_artwork_rather_than_a_glyph(
+        self, qt_app, populated_config
+    ):
+        from main_window import MainWindow
+
+        window = MainWindow()
+        for button in (window.btn_light, window.btn_dark):
+            assert not button.icon().isNull()
+            assert button.text() == ""
+        assert window.btn_light.icon().cacheKey() != window.btn_dark.icon().cacheKey()
+
+    def test_a_missing_image_falls_back_to_the_glyph(
+        self, qt_app, monkeypatch, tmp_path
+    ):
+        import main_window
+        from styles import DARK, LIGHT, THEME_GLYPHS
+
+        monkeypatch.setattr(main_window, "theme_image", lambda mode: tmp_path / mode)
+        for mode in (LIGHT, DARK):
+            button = main_window.theme_button(mode)
+            assert button.icon().isNull()
+            assert button.text() == THEME_GLYPHS[mode]
+
+
 class TestToolForm:
     """The form that broke: it was still written against the old field names."""
 

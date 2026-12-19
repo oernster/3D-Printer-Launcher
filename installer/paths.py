@@ -11,6 +11,7 @@ import os
 import pathlib
 import sys
 
+from styles import ASSETS_DIR_NAME, DARK_MODE_IMAGE, LIGHT_MODE_IMAGE
 from version import APP_NAME, EXE_NAME
 
 SETUP_NAME = f"{pathlib.PurePath(EXE_NAME).stem}-Setup.exe"
@@ -34,8 +35,8 @@ MARK_ASSET = pathlib.PurePath("docs", "filament-256.png")
 ICON_ASSET = pathlib.PurePath("filament.ico")
 LICENCE_ASSET = pathlib.PurePath("LICENSE")
 # The launcher's own sun and moon, worn by the theme toggle.
-LIGHT_MODE_ASSET = pathlib.PurePath("assets", "light-mode.png")
-DARK_MODE_ASSET = pathlib.PurePath("assets", "dark-mode.png")
+LIGHT_MODE_ASSET = pathlib.PurePath(ASSETS_DIR_NAME, LIGHT_MODE_IMAGE)
+DARK_MODE_ASSET = pathlib.PurePath(ASSETS_DIR_NAME, DARK_MODE_IMAGE)
 
 ONEFILE_ENV = "NUITKA_ONEFILE_BINARY"
 
