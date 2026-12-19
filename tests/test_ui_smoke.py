@@ -95,7 +95,7 @@ class TestThemeArtwork:
             assert theme_image(mode).is_file(), mode
 
     def test_the_build_carries_the_folder_they_sit_in(self):
-        from build_nuitka import build_command
+        from buildexe import build_command
         from styles import ASSETS_DIR_NAME
 
         wanted = f"--include-data-dir={ASSETS_DIR_NAME}={ASSETS_DIR_NAME}"

@@ -294,12 +294,10 @@ Most users should only ever need the setup program from GitHub Releases.
 If you want to build or modify the launcher from source (for example to tweak
 styling in [`styles.py`](styles.py) or change which tools are launched by
 default), see the full developer guide in
-[`DEVELOPMENT.md`](DEVELOPMENT.md). That document covers the
-Nuitka build setup (via [`build_nuitka.py`](build_nuitka.py) or
-[`build_nuitka.cmd`](build_nuitka.cmd)), the setup program build (via
-[`build_runtime.py`](build_runtime.py) and
-[`buildinstaller.py`](buildinstaller.py)) and the folder layouts the launcher
-runs from.
+[`DEVELOPMENT.md`](DEVELOPMENT.md). That document covers the two build
+scripts, [`buildexe.py`](buildexe.py) for the launcher exe and
+[`buildinstaller.py`](buildinstaller.py) for the setup program, plus the folder
+layouts the launcher runs from.
 
 
 ## 9. Licence

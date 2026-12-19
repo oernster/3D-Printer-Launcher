@@ -1,5 +1,5 @@
 # What the bundled helper tools import: nothing else. The setup build
-# installs exactly this into the private runtime it ships (build_runtime.py),
+# installs exactly this into the private runtime it ships (buildinstaller.py),
 # so an installed copy needs no venv and no Python of its own.
 # requirements.txt includes this file, so a development venv has them too.
 aiohttp==3.14.3

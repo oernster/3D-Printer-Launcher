@@ -20,9 +20,8 @@ the launcher executable themselves. End-users can simply download the latest
 - Update check, Qt-free half (version logic, GitHub adapter, skip persistence): [`update_check.py`](update_check.py)
 - Update check, Qt half (timers, worker thread, prompt, Tools menu entry): [`update_check_ui.py`](update_check_ui.py); installed by the entrypoint only, so windows built in tests never start timers or touch the network
 - Shared styling: [`styles.py`](styles.py)
-- Nuitka build helper script: [`build_nuitka.py`](build_nuitka.py)
-- Windows build wrapper, delegates to the above: [`build_nuitka.cmd`](build_nuitka.cmd)
-- macOS and Linux build script, all distributions: [`build_nuitka_unix.sh`](build_nuitka_unix.sh)
+- Builds the launcher exe: [`buildexe.py`](buildexe.py)
+- Builds the setup program, private runtime included: [`buildinstaller.py`](buildinstaller.py)
 
 Shared between the launcher and the bundled tools:
 
@@ -125,7 +124,7 @@ These instructions assume Windows 10/11 and PowerShell.
    [`requirements-tools.txt`](requirements-tools.txt), which names the four
    libraries the helper tools import (`aiohttp`, `Flask`, `paramiko`,
    `waitress`) and nothing else, because the setup build installs exactly that
-   file into the private runtime it ships (section 4.4).
+   file into the private runtime it ships (section 4.2).
    `requirements-dev.txt` names the verification tooling (`black`, `flake8`,
    `ruff`, `pytest`) described in section 1.2 plus `Nuitka` for packaging.
 
@@ -154,20 +153,29 @@ is actually released (so you don't end up with a "stopped" card while the web
 server is still listening): `AppRunner.stop()` in [`runner_widget.py`](runner_widget.py).
 
 
-## 4. Building a single-file executable with Nuitka
+## 4. Building the release
 
-### 4.1 Windows (Python helper, recommended)
-
-From the project root, with your `venv` activated:
+The build is two scripts, run in this order from the project root with your
+`venv` activated:
 
 ```powershell
-python build_nuitka.py
+python buildexe.py
 ```
 
-[`build_nuitka.py`](build_nuitka.py) will:
+```powershell
+python buildinstaller.py
+```
 
-1. Remove any existing `dist/` directory.
-2. Invoke Nuitka as a module with:
+The first builds the launcher exe; the second packs it into the setup program
+users download. The release is Windows only.
+
+### 4.1 The launcher exe
+
+[`buildexe.py`](buildexe.py) will:
+
+1. Check Nuitka is installed, before anything is touched.
+2. Remove any existing `dist/` directory.
+3. Invoke Nuitka as a module with:
    - `--onefile`
    - `--enable-plugin=pyside6`
    - `--windows-console-mode=disable`
@@ -181,97 +189,47 @@ python build_nuitka.py
    - `--output-filename=3D-Printer-Launcher.exe`
    - Entry script: [`main.py`](main.py)
 
-This file holds the one definition of the Windows build.
-
 On success you will get `dist\3D-Printer-Launcher.exe`.
 
-### 4.2 Windows (batch file)
-
-Alternatively, you can call the batch script from a normal (non-venv) Command
-Prompt, as long as `python` resolves to an interpreter that has Nuitka and the
-project dependencies installed:
-
-```cmd
-build_nuitka.cmd
-```
-
-It is a thin wrapper that runs [`build_nuitka.py`](build_nuitka.py), so it
-cannot drift from section 4.1. It produces the same `dist\3D-Printer-Launcher.exe`.
-
-### 4.3 macOS and generic Unix
-
-For macOS and Unix-like systems, the recommended entry point is the generic
-shell script [`build_nuitka_unix.sh`](build_nuitka_unix.sh). It uses the same
-Nuitka options as the Windows scripts but omits the Windows-only console flag.
-By default it runs `python3` but you can override that via `PYTHON_BIN`.
-
-Example (from the repo root, with a virtualenv already prepared):
-
-```bash
-./build_nuitka_unix.sh
-```
-
-or explicitly:
-
-```bash
-PYTHON_BIN=./venv/bin/python ./build_nuitka_unix.sh
-```
-
-There is one script for every platform. It detects the package manager
-present (`apt`, `dnf`, `pacman`, `xbps-install`, `zypper` or `brew`) and
-prints the right system prerequisites for that machine, so Debian, Fedora,
-RHEL, Arch, Void, openSUSE and macOS are all covered by the same file.
-
-On success you will get `dist/3D-Printer-Launcher` (an ELF or Mach-O binary
-depending on the host OS).
-
-### 4.4 The Windows setup program
+### 4.2 The setup program
 
 The release users download is `3D-Printer-Launcher-Setup.exe`: one file that
 installs the launcher, the three tool folders and a private Python for the
-tools, per user and without administrator rights. Build it in three steps from
-the project root, with your `venv` activated:
+tools, per user and without administrator rights.
+[`buildinstaller.py`](buildinstaller.py) will:
 
-```powershell
-python build_nuitka.py
-```
-
-```powershell
-python build_runtime.py
-```
-
-```powershell
-python buildinstaller.py
-```
-
-[`build_runtime.py`](build_runtime.py) builds `build\runtime`, the private
-Python the tools run on:
-
-1. Finds the Windows embeddable Python matching the version and architecture of
-   the interpreter running the build: the zip named by `--embed-zip`, else a
-   copy cached in `build\runtime-cache`, else one downloaded from python.org
-   into that cache.
-2. Unpacks it into `build\runtime`.
-3. Rewrites its `._pth` file so `Lib\site-packages` is on the path. That file
-   decides `sys.path` outright and leaves a script's own folder off it, which
-   is why [`VoronTemps/app.py`](VoronTemps/app.py) adds its own folder itself.
-4. Installs [`requirements-tools.txt`](requirements-tools.txt) into
-   `Lib\site-packages` with the build interpreter's own pip.
-5. Proves the result: the runtime's `python.exe` must import all four
-   libraries, else the build stops.
-
-[`buildinstaller.py`](buildinstaller.py) then:
-
-1. Checks Nuitka is installed, before anything is touched.
-2. Stages the payload with
+1. Check Nuitka is installed and `dist\3D-Printer-Launcher.exe` is built,
+   before anything is touched or downloaded.
+2. Build `build\runtime`, the private Python the tools run on:
+   1. Find the Windows embeddable Python matching the version and architecture
+      of the interpreter running the build: the zip named by `--embed-zip`,
+      else a copy cached in `build\runtime-cache`, else one downloaded from
+      python.org into that cache.
+   2. Unpack it into `build\runtime`.
+   3. Rewrite its `._pth` file so `Lib\site-packages` is on the path. That file
+      decides `sys.path` outright and leaves a script's own folder off it,
+      which is why [`VoronTemps/app.py`](VoronTemps/app.py) adds its own
+      folder itself.
+   4. Install [`requirements-tools.txt`](requirements-tools.txt) into
+      `Lib\site-packages` with the build interpreter's own pip.
+   5. Prove the result: the runtime's `python.exe` must import all four
+      libraries, else the build stops.
+3. Stage the payload with
    [`installer/build_payload.py`](installer/build_payload.py): the launcher
    exe, the runtime, the tool folders, the shared modules the tools import from
    the launcher root, `VERSION`, `LICENSE` and the configuration template,
    zipped under `build\installer-stage`. A tool folder's saved webcam password
    and logs are never shipped.
-3. Compiles [`installer/app.py`](installer/app.py) into one file carrying that
-   payload, the icon, the header mark and the licence.
-4. Moves it to `dist-installer\3D-Printer-Launcher-Setup.exe`.
+4. Compile [`installer/app.py`](installer/app.py) into one file carrying that
+   payload, the icon, the header mark, the toggle artwork and the licence.
+5. Move it to `dist-installer\3D-Printer-Launcher-Setup.exe`.
+
+To build from an embeddable zip you already have, rather than the cached or
+downloaded one:
+
+```powershell
+python buildinstaller.py --embed-zip C:\path\to\python-3.13.0-embed-amd64.zip
+```
 
 Everything staged sits under `build\`, which the gate's linters and the module
 size test skip, so the third-party code in the runtime is never read by them.
@@ -336,7 +294,7 @@ VoronTemps/
 venv/
 ```
 
-3. **Installed layout** (what the setup program writes, section 4.4):
+3. **Installed layout** (what the setup program writes, section 4.2):
 
    ```text
    %LOCALAPPDATA%\Programs\3D Printer Launcher\

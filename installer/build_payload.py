@@ -6,7 +6,8 @@ the launcher reads beside itself. A tool folder's own user files (the saved
 webcam password, the logs) are never shipped: they are the same files an
 update keeps, so one rule, actions.kept, decides both.
 
-Run from the repository root, after build_nuitka.py and build_runtime.py:
+buildinstaller.py runs this after building the runtime; on its own, from the
+repository root, it needs buildexe.py and buildinstaller.py to have run:
 
     python -m installer.build_payload
 """
@@ -85,13 +86,16 @@ def digest(path: pathlib.Path) -> str:
     return hasher.hexdigest()
 
 
+def exe_need() -> str | None:
+    """The launcher exe and the command that builds it; None once it is built."""
+    return None if EXE.is_file() else f"{EXE} (run python buildexe.py)"
+
+
 def missing() -> list[str]:
     """What has to be built first, said as the command that builds it."""
-    needs = []
-    if not EXE.is_file():
-        needs.append(f"{EXE} (run python build_nuitka.py)")
+    needs = [need for need in (exe_need(),) if need is not None]
     if not (RUNTIME / RUNTIME_PYTHON_NAME).is_file():
-        needs.append(f"{RUNTIME} (run python build_runtime.py)")
+        needs.append(f"{RUNTIME} (built by python buildinstaller.py)")
     return needs
 
 

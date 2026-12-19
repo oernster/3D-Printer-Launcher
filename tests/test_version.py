@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 import version
-from build_nuitka import pe_version
+from buildexe import pe_version
 from version import FALLBACK_VERSION, VERSION_FILENAME, read_version
 
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")

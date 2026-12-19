@@ -2,11 +2,12 @@
 
 Run from the repository root:
 
-    python build_nuitka.py
+    python buildexe.py
 
-The version stamped into the executable's metadata is read from the VERSION
-file, the same file the running application reads, so a build cannot claim a
-version the application does not report.
+It writes dist/3D-Printer-Launcher.exe, which buildinstaller.py then packs into
+the setup program. The version stamped into the executable's metadata is read
+from the VERSION file, the same file the running application reads, so a build
+cannot claim a version the application does not report.
 """
 
 from __future__ import annotations

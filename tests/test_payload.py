@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-import build_runtime
+import buildinstaller
 from app_spec import TOOL_DIR_NAMES
 from installer import build_payload
 
@@ -67,13 +67,13 @@ class TestPayloadContents:
 
 class TestRuntimeBuild:
     def test_the_pth_gains_the_libraries_and_site(self):
-        written = build_runtime.pth_lines(
+        written = buildinstaller.pth_lines(
             ["python313.zip", ".", "", "# Uncomment to run site.main()", "#import site"]
         )
         assert written == ["python313.zip", ".", "Lib\\site-packages", "import site"]
 
     def test_the_requirements_name_exactly_what_the_tools_import(self, repo_root):
-        names = set(build_runtime.import_names(build_runtime.REQUIREMENTS))
+        names = set(buildinstaller.import_names(buildinstaller.REQUIREMENTS))
         third_party = set()
         for relative in build_payload.tool_files(repo_root):
             if relative.suffix == ".py":
@@ -89,7 +89,7 @@ class TestRuntimeBuild:
         assert names == third_party - local - {"__future__"}
 
     def test_the_package_matches_this_interpreter(self):
-        assert sys.version.split()[0] in build_runtime.embed_name()
+        assert sys.version.split()[0] in buildinstaller.embed_name()
 
 
 def stand_in_runtime(folder: pathlib.Path) -> pathlib.Path:

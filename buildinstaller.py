@@ -1,30 +1,50 @@
 """Build the 3D Printer Launcher setup program with Nuitka.
 
-Run from the repository root, after build_nuitka.py and build_runtime.py:
+Run from the repository root, after buildexe.py:
 
     python buildinstaller.py
+    python buildinstaller.py --embed-zip C:\\path\\to\\python-X.Y.Z-embed-amd64.zip
 
 What it does, in order:
 
-1. Checks Nuitka is installed, before anything is touched.
-2. Stages the payload (installer/build_payload.py): the launcher exe, the
+1. Checks Nuitka is installed and the launcher exe is built, before anything
+   is touched or downloaded.
+2. Builds build/runtime, the private Python the helper tools run on:
+   a. Finds the Windows embeddable Python matching THIS interpreter's version
+      and architecture: the zip named by --embed-zip, else a copy already
+      cached in build/runtime-cache, else one downloaded from python.org into
+      that cache. Matching the build interpreter is what lets step d use its
+      own pip.
+   b. Unpacks it into build/runtime, replacing any earlier one.
+   c. Rewrites its ._pth file so Lib/site-packages is on the path. That file
+      decides sys.path outright and leaves a script's own folder off it, which
+      is why VoronTemps/app.py adds its own folder itself.
+   d. Installs requirements-tools.txt into Lib/site-packages with this
+      interpreter's pip. The versions match, so pip picks matching wheels.
+   e. Proves the result: the runtime's own python.exe imports every library.
+3. Stages the payload (installer/build_payload.py): the launcher exe, the
    private runtime and the tool folders, zipped under build/installer-stage.
-3. Compiles installer/app.py into one file carrying that payload, the icon,
-   the header mark, the licence and VERSION.
-4. Moves the result to dist-installer/3D-Printer-Launcher-Setup.exe,
+4. Compiles installer/app.py into one file carrying that payload, the icon,
+   the header mark, the toggle artwork, the licence and VERSION.
+5. Moves the result to dist-installer/3D-Printer-Launcher-Setup.exe,
    retrying past the brief locks antivirus takes on a new executable.
 """
 
 from __future__ import annotations
 
+import argparse
 import os
+import platform
 import shutil
 import subprocess
 import sys
 import time
+import urllib.request
+import zipfile
 from pathlib import Path
 
-from build_nuitka import ICON_FILENAME, pe_version, require_nuitka
+from app_spec import RUNTIME_PYTHON_NAME
+from buildexe import ICON_FILENAME, pe_version, require_nuitka
 from installer import build_payload
 from installer.paths import (
     DARK_MODE_ASSET,
@@ -54,6 +74,129 @@ DATA_FILES = (
 UNLINK_RETRIES = 40
 UNLINK_DELAY_S = 0.25
 BYTES_PER_MIB = 1024 * 1024
+
+# The private runtime.
+RUNTIME_DIR = ROOT / "build" / "runtime"
+CACHE_DIR = ROOT / "build" / "runtime-cache"
+REQUIREMENTS = ROOT / "requirements-tools.txt"
+SITE_PACKAGES = Path("Lib", "site-packages")
+EMBED_URL = "https://www.python.org/ftp/python/{version}/{name}"
+PTH_SUFFIX = "._pth"
+SITE_LINE = "import site"
+COMMENT = "#"
+PIN = "=="
+DOWNLOAD_TIMEOUT_S = 120
+
+
+# ------------------------------------------------------------- the runtime
+
+
+def embed_name() -> str:
+    """The embeddable package matching the interpreter running this build."""
+    return f"python-{platform.python_version()}-embed-{platform.machine().lower()}.zip"
+
+
+def embed_url() -> str:
+    """Where python.org publishes that package."""
+    return EMBED_URL.format(version=platform.python_version(), name=embed_name())
+
+
+def find_embed_zip(given: Path | None) -> Path:
+    """The embeddable zip to unpack: the one named, the cached one or a download."""
+    if given is not None:
+        if not given.is_file():
+            raise SystemExit(f"no such file: {given}")
+        return given
+    cached = CACHE_DIR / embed_name()
+    if cached.is_file():
+        return cached
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    print(f"Downloading {embed_url()}")
+    partial = cached.with_suffix(".part")
+    # A fixed https URL on python.org, built from this interpreter's version.
+    with (
+        urllib.request.urlopen(  # noqa: S310
+            embed_url(), timeout=DOWNLOAD_TIMEOUT_S
+        ) as response,
+        open(partial, "wb") as out,
+    ):
+        shutil.copyfileobj(response, out)
+    partial.replace(cached)
+    return cached
+
+
+def pth_lines(existing: list[str]) -> list[str]:
+    """The ._pth file's entries with the libraries folder and site added.
+
+    The standard-library zip and the runtime folder are kept as python.org
+    wrote them; comments and any earlier site line are dropped.
+    """
+    kept = [
+        line.strip()
+        for line in existing
+        if line.strip() and not line.strip().startswith(COMMENT)
+        if line.strip() != SITE_LINE
+    ]
+    return [*kept, str(SITE_PACKAGES), SITE_LINE]
+
+
+def rewrite_pth(runtime: Path) -> Path:
+    """Put Lib/site-packages on the runtime's path; the ._pth file rewritten."""
+    found = sorted(runtime.glob(f"*{PTH_SUFFIX}"))
+    if len(found) != 1:
+        raise SystemExit(f"expected one {PTH_SUFFIX} file in {runtime}, saw {found}")
+    pth = found[0]
+    lines = pth_lines(pth.read_text(encoding="utf-8").splitlines())
+    pth.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return pth
+
+
+def import_names(requirements: Path) -> list[str]:
+    """The module each requirement is imported as: its name, in lower case."""
+    names = []
+    for line in requirements.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith(COMMENT):
+            names.append(line.split(PIN, 1)[0].strip().lower())
+    return names
+
+
+def build_runtime(embed_zip: Path | None) -> bool:
+    """Unpack, extend and prove the private runtime; False when it cannot import."""
+    archive = find_embed_zip(embed_zip)
+    print(f"Unpacking {archive.name} into {RUNTIME_DIR}")
+    shutil.rmtree(RUNTIME_DIR, ignore_errors=True)
+    RUNTIME_DIR.mkdir(parents=True)
+    with zipfile.ZipFile(archive) as bundle:
+        bundle.extractall(RUNTIME_DIR)
+    print(f"Rewrote {rewrite_pth(RUNTIME_DIR).name}")
+
+    install = [
+        sys.executable,
+        "-m",
+        "pip",
+        "install",
+        "--disable-pip-version-check",
+        "--no-warn-script-location",
+        "--target",
+        str(RUNTIME_DIR / SITE_PACKAGES),
+        "-r",
+        str(REQUIREMENTS),
+    ]
+    print("Running:", " ".join(install))
+    # Built from constants in this file and this interpreter's own path.
+    subprocess.check_call(install, cwd=ROOT)  # noqa: S603
+
+    names = import_names(REQUIREMENTS)
+    probe = [str(RUNTIME_DIR / RUNTIME_PYTHON_NAME), "-c", f"import {', '.join(names)}"]
+    if subprocess.run(probe, check=False).returncode != 0:  # noqa: S603
+        print(f"the runtime could not import {names}", file=sys.stderr)
+        return False
+    print(f"Runtime ready at {RUNTIME_DIR}; imports {', '.join(names)}")
+    return True
+
+
+# ------------------------------------------------------- the setup program
 
 
 def jobs() -> int:
@@ -113,11 +256,21 @@ def move_into_place(built: Path, final: Path) -> bool:
     return False
 
 
-def main() -> int:
-    """Stage the payload, build the setup program and place it."""
+def main(argv: list[str] | None = None) -> int:
+    """Build the runtime, stage the payload, build the setup program, place it."""
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--embed-zip", type=Path, default=None)
+    arguments = parser.parse_args(argv)
+
     require_nuitka()
+    need = build_payload.exe_need()
+    if need is not None:
+        print(f"missing {need}", file=sys.stderr)
+        return 1
     version = read_version()
     print(f"{SETUP_NAME} {version} ({jobs()} jobs)")
+    if not build_runtime(arguments.embed_zip):
+        return 1
     if build_payload.main() != 0:
         return 1
     shutil.rmtree(BUILD_DIR, ignore_errors=True)
