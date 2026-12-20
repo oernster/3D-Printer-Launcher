@@ -8,7 +8,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMainWindow,
-    QMessageBox,
     QPlainTextEdit,
     QPushButton,
     QScrollArea,
@@ -25,6 +24,7 @@ from licence_dialog import LicenceDialog
 from links import open_externally
 from manage_tools_dialog import ManageToolsDialog
 from menus import MenuActions, build_menus
+from reading_dialog import ReadingDialog
 from runner_widget import AppRunner
 from styles import DARK, LIGHT, build_styles
 from top_tray import TopTray, TrayActions
@@ -35,6 +35,10 @@ from version import APP_NAME, AUTHOR, COPYRIGHT_YEAR, DONATE_URL, __version__
 # and how long it stays.
 DONATE_REFUSED = "Could not open a browser for the donation page"
 STATUS_MESSAGE_MS = 8000
+
+# About's height. Kept shorter than its text, so the credits read themselves
+# rather than the box growing to hold them all at once.
+ABOUT_HEIGHT_PX = 300
 
 # The licence the launcher ships beside itself; the line shown above it.
 LICENCE_FILENAME = "LICENSE"
@@ -258,13 +262,14 @@ class MainWindow(QMainWindow):
     def show_about(self) -> None:
         """Show the version, where the configuration is kept and the credits."""
 
-        QMessageBox.about(
-            self,
+        ReadingDialog(
             f"About {APP_NAME}",
-            f"{APP_NAME} {__version__}\nby {AUTHOR}\n© {AUTHOR} {COPYRIGHT_YEAR}"
-            f"\n\nConfiguration: {config_path()}"
+            f"Configuration: {config_path()}"
             f"\n\nOpen source credits:\n{OPEN_SOURCE_CREDITS}",
-        )
+            f"{APP_NAME} {__version__}\nby {AUTHOR}\n© {AUTHOR} {COPYRIGHT_YEAR}",
+            ABOUT_HEIGHT_PX,
+            self,
+        ).exec()
 
     def open_manage_tools(self) -> None:
         """Open the Manage Tools dialog."""

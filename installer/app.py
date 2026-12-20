@@ -91,7 +91,10 @@ class SetupWindow(Performing, QWidget):
         self._theme_button.setIconSize(
             QSize(theme.TOGGLE_ICON_PX, theme.TOGGLE_ICON_PX)
         )
-        self._licence = QPushButton("Licence", self)
+        self._licence = QPushButton(self)
+        self._licence.setObjectName("LicenceButton")
+        self._licence.setIconSize(QSize(theme.TOGGLE_ICON_PX, theme.TOGGLE_ICON_PX))
+        appearance.wear_licence(self._licence, wording.LICENCE_BUTTON)
         self._desktop = QCheckBox(wording.DESKTOP_LABEL, self)
         self._start_menu = QCheckBox(wording.START_MENU_LABEL, self)
         self._launch = QCheckBox(wording.LAUNCH_LABEL, self)

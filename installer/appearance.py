@@ -40,6 +40,23 @@ def face(mode: str, button: QPushButton) -> None:
         button.setText("")
 
 
+def wear_licence(button: QPushButton, label: str) -> None:
+    """Give the Licence button the launcher's licence picture.
+
+    It matches the toggle beside it, which wears a picture too. The label
+    stands in should the picture be missing from this build; it names the
+    button on hover either way.
+    """
+    artwork = paths.bundled(paths.LICENCE_IMAGE_ASSET)
+    button.setToolTip(label)
+    if artwork is None:
+        button.setIcon(QIcon())
+        button.setText(label)
+    else:
+        button.setIcon(QIcon(str(artwork)))
+        button.setText("")
+
+
 def apply(mode: str, button: QPushButton) -> None:
     """Repaint the whole setup program, then re-face its toggle."""
     face(mode, button)

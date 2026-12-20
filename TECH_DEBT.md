@@ -8,7 +8,7 @@ whole repository: the launcher at root, the three bundled tools
 (`VoronTemps/`, `qidi-temps/`, `qidiwebcamdrestart/`), the setup program under
 `installer/`, the build scripts and the GitHub Pages site under `docs/`.
 
-This is a small project (roughly 6,900 lines across forty-eight modules, the
+This is a small project (roughly 7,000 lines across forty-nine modules, the
 setup program and build scripts included, plus a test suite). It has a
 `VERSION` file read by the application, the setup program and the build
 scripts, a `pytest` suite covering the configuration, Moonraker, update-check

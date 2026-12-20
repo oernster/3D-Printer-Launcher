@@ -194,8 +194,25 @@ class TestAboutMenuDialogs:
         from main_window import MainWindow
         from version import AUTHOR, COPYRIGHT_YEAR
 
-        text = _read_modal(MainWindow().show_about, lambda dialog: dialog.text())
+        text = _read_modal(MainWindow().show_about, lambda dialog: dialog.note.text())
         assert f"by {AUTHOR}\n© {AUTHOR} {COPYRIGHT_YEAR}" in text
+
+    def test_about_reads_its_credits_itself(self, qt_app, populated_config):
+        from auto_scroller import AutoScroller
+        from credits import OPEN_SOURCE_CREDITS
+        from main_window import MainWindow
+
+        kind, overflow, body = _read_modal(
+            MainWindow().show_about,
+            lambda dialog: (
+                type(dialog.scroller),
+                dialog.body.verticalScrollBar().maximum(),
+                dialog.body.toPlainText(),
+            ),
+        )
+        assert kind is AutoScroller
+        assert overflow > 0, "an About that fits would never move"
+        assert OPEN_SOURCE_CREDITS in body
 
 
 class TestToolForm:

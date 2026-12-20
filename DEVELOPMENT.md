@@ -18,8 +18,9 @@ the setup program from this repository's GitHub Releases page and follow
 - How a tray button wears its picture (crop, scale by height, cache, fallback to words): [`tray_icons.py`](tray_icons.py)
 - The strip along the foot of the window with the donate button, three quarters of the tray's height: [`bottom_tray.py`](bottom_tray.py); the address lives in [`version.py`](version.py)
 - Handing a link to the desktop's browser, the seam the donate tests stand in front of: [`links.py`](links.py)
-- The licence dialog, shared with the setup program: [`licence_dialog.py`](licence_dialog.py)
-- The gentle auto-scroll the licence text reads itself with: [`auto_scroller.py`](auto_scroller.py)
+- The dialog whose text reads itself, under a note with Close below; About is one: [`reading_dialog.py`](reading_dialog.py)
+- The licence dialog, a reading dialog over the licence file, shared with the setup program: [`licence_dialog.py`](licence_dialog.py)
+- The gentle auto-scroll the licence and About read themselves with: [`auto_scroller.py`](auto_scroller.py)
 - Per-tool runner widget: [`runner_widget.py`](runner_widget.py)
 - Tools/printers management dialog: [`manage_tools_dialog.py`](manage_tools_dialog.py)
 - The dialog's per-entry editor form: [`tool_form.py`](tool_form.py)
@@ -406,7 +407,8 @@ includes an **About → View licence** action wired up in
 `MainWindow.open_license()` in [`main_window.py`](main_window.py), which shows
 that file in the launcher's own dialog. The dialog is
 [`licence_dialog.py`](licence_dialog.py), shared with the setup program's
-Licence button and sized to the licence's longest line.
+Licence button (which wears the launcher's licence picture) and sized to the
+licence's longest line.
 
 When redistributing binaries you must ship that license file alongside your
 executable to comply with the LGPL-3 terms.

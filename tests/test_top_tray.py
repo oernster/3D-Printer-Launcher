@@ -122,6 +122,23 @@ class TestTopTray:
         assert button.icon().isNull()
         assert button.text() == "Words instead"
 
+    def test_licence_toggle_and_about_sit_at_the_far_right(
+        self, qt_app, populated_config
+    ):
+        """Read off where things are drawn, not off the order of the list."""
+
+        from main_window import MainWindow
+        from top_tray import TRAY_EDGE_PX, TRAY_SPACING_PX
+
+        window = MainWindow()
+        window.show()
+        qt_app.processEvents()
+        tray = window.top_tray
+        about = tray.btn_about.geometry()
+        assert tray.width() - about.right() <= TRAY_EDGE_PX + 1, "About ends the row"
+        gap = tray.btn_licence.geometry().left() - tray.btn_clear_log.geometry().right()
+        assert gap > TRAY_SPACING_PX * 10, "a clear stretch before the right group"
+
     def test_measuring_the_tray_leaves_no_button_behind(self, qt_app, populated_config):
         """The button the tray is measured against once sat in the corner."""
 

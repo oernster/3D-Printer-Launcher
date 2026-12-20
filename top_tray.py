@@ -2,8 +2,8 @@
 
 Laid out the ClearBudget way: one band, every picture cropped to its artwork
 and painted at one height, groups divided by themed vertical rules. Left to
-right: the two folders; Manage, Start all and Stop all; the logs; then the
-licence, the theme toggle and About.
+right: the two folders; Manage, Start all and Stop all; the logs; then, pushed
+to the far right, the licence, the theme toggle and About.
 
 The six entries the menus also offer take their wording and their action from
 the menus' own constants and `MenuActions`, so a menu entry and its tray button
@@ -19,7 +19,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
 import menus
-from styles import DARK, LIGHT, THEME_IMAGES
+from styles import DARK, LICENCE_IMAGE, LIGHT, THEME_IMAGES
 from tray_icons import TRAY_BUTTON, apply_image_face, tray_button, tray_separator
 
 OPEN_DEVELOPMENT_FOLDER_ICON = "open-development-folder.png"
@@ -29,7 +29,7 @@ START_ALL_ICON = "start-all.png"
 STOP_ALL_ICON = "stop-all.png"
 OPEN_ALL_LOGS_ICON = "open-all-logs.png"
 CLEAR_LOG_ICON = "clear-log.png"
-LICENCE_ICON = "licence.png"
+LICENCE_ICON = LICENCE_IMAGE
 ABOUT_ICON = "help-about.png"
 
 START_ALL = "Start all"
@@ -106,7 +106,10 @@ class TopTray(QWidget):
         self.show_theme(theme)
         self.btn_about = button(ABOUT_ICON, menus.ABOUT, menu.about)
 
-        self._items: tuple[QWidget, ...] = (
+        # The work sits at the left; what is about the launcher itself (its
+        # licence, its look, About) is pushed to the far right by the stretch
+        # between the two, its rule travelling with it.
+        left: tuple[QWidget, ...] = (
             self.btn_open_development_folder,
             self.btn_open_configuration_folder,
             tray_separator(glyph_height),
@@ -116,19 +119,24 @@ class TopTray(QWidget):
             tray_separator(glyph_height),
             self.btn_open_all_logs,
             self.btn_clear_log,
+        )
+        right: tuple[QWidget, ...] = (
             tray_separator(glyph_height),
             self.btn_licence,
             self.btn_theme,
             self.btn_about,
         )
+        self._items = left + right
         row = QHBoxLayout(self)
         row.setContentsMargins(
             TRAY_EDGE_PX, TRAY_VERTICAL_PX, TRAY_EDGE_PX, TRAY_VERTICAL_PX
         )
         row.setSpacing(TRAY_SPACING_PX)
-        for item in self._items:
+        for item in left:
             row.addWidget(item)
         row.addStretch(1)
+        for item in right:
+            row.addWidget(item)
 
     def items(self) -> tuple[QWidget, ...]:
         """The tray's buttons and rules, left to right as they are drawn."""

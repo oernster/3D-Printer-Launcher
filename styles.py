@@ -14,6 +14,9 @@ LIGHT = "light"
 ASSETS_DIR_NAME = "assets"
 LIGHT_MODE_IMAGE = "light-mode.png"
 DARK_MODE_IMAGE = "dark-mode.png"
+# The licence picture: the top tray's View licence button and the setup
+# program's Licence button both wear it.
+LICENCE_IMAGE = "licence.png"
 LIGHT_GLYPH = "☀"
 DARK_GLYPH = "🌙"
 THEME_IMAGES = {LIGHT: LIGHT_MODE_IMAGE, DARK: DARK_MODE_IMAGE}

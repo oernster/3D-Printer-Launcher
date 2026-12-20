@@ -228,7 +228,7 @@ def installer_stylesheet(mode: str) -> str:
     QPushButton#Danger:enabled:hover, QPushButton#Danger:enabled:focus {{
         border-color: {colour.ring};
     }}
-    QPushButton#ThemeToggle {{
+    QPushButton#ThemeToggle, QPushButton#LicenceButton {{
         background: {colour.surface_alt};
         border-radius: 12px;
         padding: 0px;
@@ -238,7 +238,9 @@ def installer_stylesheet(mode: str) -> str:
         min-height: {TOGGLE_PX}px;
         max-height: {TOGGLE_PX}px;
     }}
-    QPushButton#ThemeToggle:enabled:hover, QPushButton#ThemeToggle:enabled:focus {{
+    QPushButton#ThemeToggle:enabled:hover, QPushButton#ThemeToggle:enabled:focus,
+    QPushButton#LicenceButton:enabled:hover,
+    QPushButton#LicenceButton:enabled:focus {{
         border-color: {colour.ring};
     }}
     QProgressBar {{

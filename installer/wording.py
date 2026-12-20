@@ -129,6 +129,7 @@ NO_PAYLOAD = "The setup file does not contain the launcher's files"
 
 # Said above the licence text. The setup program and the launcher are both
 # covered by the LGPL-3.0, so one text serves both and the note says so.
+LICENCE_BUTTON = "Licence"
 LICENCE_TITLE = "Licence (LGPL-3.0)"
 LICENCE_NOTE = (
     f"This setup program is covered by the LGPL-3.0 below, as is {APP_NAME} "

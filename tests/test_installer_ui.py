@@ -29,7 +29,8 @@ from installer import (
 )
 from installer.app import SetupWindow
 from installer.steplog import StepLog
-from licence_dialog import SIDES, LicenceDialog
+from licence_dialog import LicenceDialog
+from reading_dialog import SIDES
 from styles import DARK, DARK_GLYPH, LIGHT, LIGHT_GLYPH
 from version import read_version
 
@@ -165,6 +166,22 @@ class TestAppearance:
         assert window._theme_button.text() == DARK_GLYPH
         window._theme_button.click()
         assert window._theme_button.text() == LIGHT_GLYPH
+
+    def test_the_licence_button_wears_the_licence_picture(self, make_window):
+        window = make_window()
+        button = window._licence
+        assert paths.bundled(paths.LICENCE_IMAGE_ASSET) is not None
+        assert not button.icon().isNull()
+        assert button.text() == ""
+        assert button.toolTip() == wording.LICENCE_BUTTON
+
+    def test_the_licence_button_names_itself_without_the_picture(
+        self, make_window, monkeypatch
+    ):
+        monkeypatch.setattr(paths, "bundled", lambda relative: None)
+        button = make_window()._licence
+        assert button.icon().isNull()
+        assert button.text() == wording.LICENCE_BUTTON
 
     def test_the_licence_dialog_is_as_wide_as_its_longest_line(
         self, make_window, qt_app

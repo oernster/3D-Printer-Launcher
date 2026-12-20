@@ -201,7 +201,9 @@ and **About → About** repeats it with the author and copyright, alongside the
 path to your configuration file, which is worth quoting in any bug report. It
 then lists the open source credits: each library the launcher and its tools are
 built with, with its licence. **About → View licence** shows the LGPL-3.0 text
-in a dialog of the launcher's own.
+in a dialog of the launcher's own. Both read themselves: the text holds still
+for a few seconds, scrolls down slowly, pauses at the end and starts again;
+scrolling, clicking or a key takes over at once.
 
 Each card shows:
 
@@ -225,9 +227,9 @@ bar; hovering any of them names it. Left to right, in four groups:
   something to do
 - **Open all logs** (each tool's log file) and **Clear log** (the live log
   pane)
-- **View licence**, the light and dark toggle, then **About**. The toggle
-  shows the appearance it would switch to: the sun while the launcher is dark,
-  which is how it starts.
+- At the far right, **View licence**, the light and dark toggle, then
+  **About**. The toggle shows the appearance it would switch to: the sun while
+  the launcher is dark, which is how it starts.
 
 The tray and the menus run the same actions (see
 [`top_tray.py`](top_tray.py)).
