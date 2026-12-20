@@ -1,4 +1,4 @@
-# 3D-Printer-Launcher: Developer Guide
+# PrintNexus: Developer Guide
 
 This document is for contributors and power users who want to build or modify
 the launcher and its setup program themselves. End-users can simply download
@@ -18,9 +18,10 @@ the setup program from this repository's GitHub Releases page and follow
 - How a tray button wears its picture (crop, scale by height, cache, fallback to words): [`tray_icons.py`](tray_icons.py)
 - The strip along the foot of the window with the donate button, three quarters of the tray's height: [`bottom_tray.py`](bottom_tray.py); the address lives in [`version.py`](version.py)
 - Handing a link to the desktop's browser, the seam the donate tests stand in front of: [`links.py`](links.py)
-- The dialog whose text reads itself, under a note with Close below; About is one: [`reading_dialog.py`](reading_dialog.py)
+- The dialog whose text reads itself, under a note with Close below; About is one, sized as a count of text lines so its credits overflow under any font: [`reading_dialog.py`](reading_dialog.py)
 - The licence dialog, a reading dialog over the licence file, shared with the setup program: [`licence_dialog.py`](licence_dialog.py)
-- The gentle auto-scroll the licence and About read themselves with: [`auto_scroller.py`](auto_scroller.py)
+- How it works, a reading dialog over a guide to the window that shows each tray picture inline beside what it does: [`help_guide.py`](help_guide.py)
+- The gentle auto-scroll the licence, the guide and About read themselves with: [`auto_scroller.py`](auto_scroller.py)
 - Per-tool runner widget: [`runner_widget.py`](runner_widget.py)
 - Tools/printers management dialog: [`manage_tools_dialog.py`](manage_tools_dialog.py)
 - The dialog's per-entry editor form: [`tool_form.py`](tool_form.py)
@@ -110,7 +111,7 @@ These instructions assume Windows 10/11 and PowerShell.
 
    ```powershell
    git clone <this-repo-url>
-   cd 3D-Printer-Launcher
+   cd PrintNexus
    ```
 
 3. Create and activate a virtual environment:
@@ -199,19 +200,19 @@ users download. The release is Windows only.
      [`top_tray.py`](top_tray.py))
    - `--follow-imports`
    - `--output-dir=dist`
-   - `--output-filename=3D-Printer-Launcher.exe`
+   - `--output-filename=PrintNexus.exe`
    - Entry script: [`main.py`](main.py)
 
-On success you will get `dist\3D-Printer-Launcher.exe`.
+On success you will get `dist\PrintNexus.exe`.
 
 ### 4.2 The setup program
 
-The release users download is `3D-Printer-Launcher-Setup.exe`: one file that
+The release users download is `PrintNexus-Setup.exe`: one file that
 installs the launcher, the three tool folders and a private Python for the
 tools, per user and without administrator rights.
 [`buildinstaller.py`](buildinstaller.py) will:
 
-1. Check Nuitka is installed and `dist\3D-Printer-Launcher.exe` is built,
+1. Check Nuitka is installed and `dist\PrintNexus.exe` is built,
    before anything is touched or downloaded.
 2. Build `build\runtime`, the private Python the tools run on:
    1. Find the Windows embeddable Python matching the version and architecture
@@ -237,7 +238,7 @@ tools, per user and without administrator rights.
    payload, the icon, the header mark, the toggle artwork, the licence and the
    licence picture its Licence button wears. Nuitka runs on one job per core,
    capped at eight: above that, compressing the payload ran out of memory.
-5. Move it to `dist-installer\3D-Printer-Launcher-Setup.exe`.
+5. Move it to `dist-installer\PrintNexus-Setup.exe`.
 
 To build from an embeddable zip you already have, rather than the cached or
 downloaded one:
@@ -257,7 +258,7 @@ checks for a running launcher and for any helper tool still running from the
 install's `runtime` folder, since a tool outlives a launcher that is ended by
 force. An update removes what the previous version shipped but keeps the saved
 webcam password and the tool logs. Each step is written to
-`%TEMP%\3d-printer-launcher-setup.log`.
+`%TEMP%\printnexus-setup.log`.
 
 
 ## 5. Expected folder layout for releases
@@ -275,7 +276,7 @@ These layouts are supported out-of-the-box:
 1. **Development / repo layout** (what you have in Git):
 
    ```text
-   3D-Printer-Launcher/
+   PrintNexus/
      main.py
      app_spec.py
      main_window.py
@@ -292,7 +293,7 @@ These layouts are supported out-of-the-box:
 
    ```text
    dist/
-     3D-Printer-Launcher.exe
+     PrintNexus.exe
    qidi-temps/
    qidiwebcamdrestart/
    VoronTemps/
@@ -302,7 +303,7 @@ These layouts are supported out-of-the-box:
 or alternatively:
 
 ```text
-3D-Printer-Launcher.exe
+PrintNexus.exe
 qidi-temps/
 qidiwebcamdrestart/
 VoronTemps/
@@ -312,21 +313,21 @@ venv/
 3. **Installed layout** (what the setup program writes, section 4.2):
 
    ```text
-   %LOCALAPPDATA%\Programs\3D Printer Launcher\
-     3D-Printer-Launcher.exe
+   %LOCALAPPDATA%\Programs\PrintNexus\
+     PrintNexus.exe
      moonraker.py, moonraker_client.py, webcam_credentials.py
      VERSION, LICENSE, tools_config.example.json
      qidi-temps\
      qidiwebcamdrestart\
      VoronTemps\
      runtime\
-     _uninstall\3D-Printer-Launcher-Setup.exe
+     _uninstall\PrintNexus-Setup.exe
    ```
 
    The tools run on `runtime\python.exe`, which `AppSpec.tool_python` in
    [`app_spec.py`](app_spec.py) prefers over any `venv`.
 
-When publishing a new release, attach `3D-Printer-Launcher-Setup.exe` from
+When publishing a new release, attach `PrintNexus-Setup.exe` from
 `dist-installer\`. It is the whole distribution: users need neither the tool
 folders nor a `venv` of their own. The download page links the asset by that
 name through GitHub's latest-release redirect, so the release must carry it.
@@ -346,18 +347,25 @@ dashboards display.
 
 The live configuration is per user and is **not** in the repository:
 
-- Windows: `%APPDATA%\3D-Printer-Launcher\tools_config.json`
-- Everything else: `$XDG_CONFIG_HOME/3D-Printer-Launcher/tools_config.json`,
-  falling back to `~/.config/3D-Printer-Launcher/tools_config.json`
+- Windows: `%APPDATA%\PrintNexus\tools_config.json`
+- Everything else: `$XDG_CONFIG_HOME/PrintNexus/tools_config.json`,
+  falling back to `~/.config/PrintNexus/tools_config.json`
 
 **File → Open Configuration Folder** opens it. Set the
-`PRINTER_LAUNCHER_CONFIG_DIR` environment variable to override the location,
+`PRINTNEXUS_CONFIG_DIR` environment variable to override the location,
 which is what the tests do.
 
 [`tools_config.example.json`](tools_config.example.json) is the tracked
 template. It holds placeholder addresses only, is copied to the per-user
-location on first run and is never written to. A configuration left beside the
-application by an older version is migrated once, then ignored.
+location on first run and is never written to. On first run a configuration
+kept under the former name (`FORMER_APP_DIR_NAMES` in [`config.py`](config.py))
+is carried across first, then one left beside the application by an older
+version; either is copied once and the original left alone. A directory named
+by `PRINTNEXUS_CONFIG_DIR` takes nothing from a former name.
+
+The setup program does not find an install made under the former name: it has
+its own folder and its own uninstall record, so the two sit side by side until
+the old one is removed from Windows' Apps list.
 
 ### 6.2 Editing via JSON
 

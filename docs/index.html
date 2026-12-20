@@ -4,19 +4,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>3D-Printer-Launcher: One window for your Klipper temperature dashboards | Windows, OBS-ready</title>
+    <title>PrintNexus: One window for your Klipper temperature dashboards | Windows, OBS-ready</title>
     <meta name="description" content="A small Windows launcher that starts your Qidi and Voron/Klipper temperature dashboards and a webcam restart helper from one window. Live logs, per-printer config, OBS Browser Source overlays. Free and open source.">
-    <meta name="keywords" content="3D printer launcher, Klipper temperature dashboard, Moonraker, Voron temps, Qidi temps, OBS browser source, printer temperature overlay, PySide6 launcher, Waitress Flask dashboard, 3D printing OBS overlay, free open source printer tool">
+    <meta name="keywords" content="PrintNexus, 3D printer launcher, Klipper temperature dashboard, Moonraker, Voron temps, Qidi temps, OBS browser source, printer temperature overlay, PySide6 launcher, Waitress Flask dashboard, 3D printing OBS overlay, free open source printer tool">
     <meta name="author" content="Oliver Ernster">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="googlebot" content="index, follow, max-image-preview:large">
-    <link rel="canonical" href="https://ernster.dev/3D-Printer-Launcher/">
+    <link rel="canonical" href="https://ernster.dev/PrintNexus/">
 
     <!-- Theme / app identity -->
     <meta name="theme-color" content="#0B0E14">
     <meta name="color-scheme" content="dark">
-    <meta name="application-name" content="3D-Printer-Launcher">
-    <meta name="apple-mobile-web-app-title" content="3D-Printer-Launcher">
+    <meta name="application-name" content="PrintNexus">
+    <meta name="apple-mobile-web-app-title" content="PrintNexus">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="format-detection" content="telephone=no">
@@ -28,24 +28,24 @@
     <link rel="apple-touch-icon" href="filament-180.png">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="3D-Printer-Launcher: one window for your Klipper temperature dashboards">
+    <meta property="og:title" content="PrintNexus: one window for your Klipper temperature dashboards">
     <meta property="og:description" content="Start your Qidi and Voron/Klipper temperature dashboards and a webcam restart helper from one window, with live logs and OBS-ready overlays. Free and open source.">
-    <meta property="og:image" content="https://ernster.dev/3D-Printer-Launcher/filament-512.png">
+    <meta property="og:image" content="https://ernster.dev/PrintNexus/filament-512.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="512">
     <meta property="og:image:height" content="512">
-    <meta property="og:image:alt" content="3D-Printer-Launcher app icon">
-    <meta property="og:url" content="https://ernster.dev/3D-Printer-Launcher/">
+    <meta property="og:image:alt" content="PrintNexus app icon">
+    <meta property="og:url" content="https://ernster.dev/PrintNexus/">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="3D-Printer-Launcher">
+    <meta property="og:site_name" content="PrintNexus">
     <meta property="og:locale" content="en_GB">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="3D-Printer-Launcher: one window for your Klipper temperature dashboards">
+    <meta name="twitter:title" content="PrintNexus: one window for your Klipper temperature dashboards">
     <meta name="twitter:description" content="Start your Qidi and Voron/Klipper temperature dashboards and a webcam restart helper from one window, with live logs and OBS-ready overlays.">
-    <meta name="twitter:image" content="https://ernster.dev/3D-Printer-Launcher/filament-512.png">
-    <meta name="twitter:image:alt" content="3D-Printer-Launcher app icon">
+    <meta name="twitter:image" content="https://ernster.dev/PrintNexus/filament-512.png">
+    <meta name="twitter:image:alt" content="PrintNexus app icon">
 
     <style>
         :root {
@@ -508,13 +508,13 @@ footer a { white-space: nowrap; }
 <nav class="site-nav" aria-label="Site">
     <a class="nav-brand" href="./" aria-current="page">
         <img src="filament-64.png" width="28" height="28" alt="">
-        <span>3D-Printer-Launcher</span>
+        <span>PrintNexus</span>
     </a>
     <div class="nav-links">
         <a href="features.html">Features</a>
         <a href="why.html">Why</a>
         <a href="download.html">Download</a>
-        <a href="https://github.com/oernster/3D-Printer-Launcher"><svg class="gh-mark" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" style="vertical-align:-0.15em;margin-right:0.4em"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a>
+        <a href="https://github.com/oernster/PrintNexus"><svg class="gh-mark" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" style="vertical-align:-0.15em;margin-right:0.4em"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a>
     </div>
 </nav>
 
@@ -522,11 +522,11 @@ footer a { white-space: nowrap; }
 
     <header class="hero">
         <img src="filament-512.png" class="hero-icon" width="176" height="176"
-             alt="3D-Printer-Launcher app icon" fetchpriority="high" decoding="async">
+             alt="PrintNexus app icon" fetchpriority="high" decoding="async">
 
         <div class="badge"><span class="badge-dot"></span> Windows desktop · Klipper / Moonraker · OBS-ready</div>
 
-        <h1>3D-Printer-Launcher</h1>
+        <h1>PrintNexus</h1>
 
         <p class="subtitle">
             One window that starts your printer helper tools, your Qidi and Voron/Klipper
@@ -537,7 +537,7 @@ footer a { white-space: nowrap; }
 
         <div class="actions">
             <a class="primary" href="download.html">Download</a>
-            <a class="secondary" href="https://github.com/oernster/3D-Printer-Launcher">View source</a>
+            <a class="secondary" href="https://github.com/oernster/PrintNexus">View source</a>
         </div>
 
         <p class="minor-detail">
@@ -548,11 +548,11 @@ footer a { white-space: nowrap; }
 
     <main>
 
-        <section class="pitch" aria-label="What makes 3D-Printer-Launcher useful">
+        <section class="pitch" aria-label="What makes PrintNexus useful">
             <p>
                 A printer stream needs its temperatures on screen and a couple of helper scripts on hand.
                 Doing that by hand means <em>juggling terminals, virtual environments and ports every session</em>.
-                3D-Printer-Launcher turns all of it into <strong>one window with a Start button per tool</strong>.
+                PrintNexus turns all of it into <strong>one window with a Start button per tool</strong>.
             </p>
         </section>
 
@@ -562,16 +562,16 @@ footer a { white-space: nowrap; }
             <figure class="shot">
                 <img src="screenshot-launcher.png"
                      width="1314" height="751" loading="lazy" decoding="async"
-                     alt="The 3D-Printer-Launcher main window: one card per tool with status badges and Start, Stop, Open log and Open folder buttons, beside a merged live log pane on the right.">
+                     alt="The PrintNexus main window: one card per tool with status badges and Start, Stop, Open log and Open folder buttons, beside a merged live log pane on the right.">
                 <figcaption>One card per tool, live merged logs on the right, a tray of picture buttons across the top.</figcaption>
             </figure>
         </section>
 
         <!-- Support -->
         <section class="section" id="support" aria-labelledby="support-h">
-            <h2 id="support-h">Supporting 3D-Printer-Launcher</h2>
+            <h2 id="support-h">Supporting PrintNexus</h2>
             <p class="lead">
-                3D-Printer-Launcher is free and stays free. There is no paid tier, no licence key and no feature
+                PrintNexus is free and stays free. There is no paid tier, no licence key and no feature
                 held back behind a donation. If it has saved you an evening of juggling terminals, a contribution
                 supports its maintenance and continued development. The same link sits at the foot of the
                 launcher's own window.
@@ -587,12 +587,12 @@ footer a { white-space: nowrap; }
     </main>
 
     <p class="sr-only">
-        3D-Printer-Launcher is a free, open-source Windows desktop launcher for 3D-printing helper tools. It starts
+        PrintNexus is a free, open-source Windows desktop launcher for 3D-printing helper tools. It starts
         a Qidi temperature dashboard, a Voron or generic Klipper temperature dashboard and a Qidi webcam restart
         helper from a single PySide6 window, showing merged live logs and per-tool Start, Stop, Open log and Open
         folder controls. Printers and tools are configured from the UI over the Moonraker HTTP API. Each dashboard
         is served as a local HTTP page that can be embedded in OBS Studio as a Browser Source overlay. Released
-        under the LGPL-3.0 licence.
+        under the LGPL-3.0 licence. It was formerly named 3D-Printer-Launcher.
     </p>
 
     <footer>
@@ -603,9 +603,9 @@ footer a { white-space: nowrap; }
             <a href="download.html">Download</a>
         </nav>
         Created by Oliver Ernster &nbsp;·&nbsp; Python and PySide6 &nbsp;·&nbsp;
-        <a href="https://github.com/oernster/3D-Printer-Launcher/blob/main/LICENSE">LGPL-3.0</a> &nbsp;·&nbsp;
-        <a href="https://github.com/oernster/3D-Printer-Launcher"><svg class="gh-mark" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" style="vertical-align:-0.15em;margin-right:0.4em"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a> &nbsp;·&nbsp;
-        <a href="https://github.com/oernster/3D-Printer-Launcher/releases">Releases</a> &nbsp;·&nbsp;
+        <a href="https://github.com/oernster/PrintNexus/blob/main/LICENSE">LGPL-3.0</a> &nbsp;·&nbsp;
+        <a href="https://github.com/oernster/PrintNexus"><svg class="gh-mark" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" style="vertical-align:-0.15em;margin-right:0.4em"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a> &nbsp;·&nbsp;
+        <a href="https://github.com/oernster/PrintNexus/releases">Releases</a> &nbsp;·&nbsp;
         <a href="https://ernster.dev">More of my work</a>
     </footer>
 
@@ -617,16 +617,16 @@ footer a { white-space: nowrap; }
     "@graph": [
         {
             "@type": "WebSite",
-            "@id": "https://ernster.dev/3D-Printer-Launcher/#website",
-            "url": "https://ernster.dev/3D-Printer-Launcher/",
-            "name": "3D-Printer-Launcher",
+            "@id": "https://ernster.dev/PrintNexus/#website",
+            "url": "https://ernster.dev/PrintNexus/",
+            "name": "PrintNexus",
             "description": "A small Windows launcher that starts your Qidi and Voron/Klipper temperature dashboards and a webcam restart helper from one window, with live logs and OBS-ready overlays.",
             "inLanguage": "en-GB",
-            "publisher": { "@id": "https://ernster.dev/3D-Printer-Launcher/#oliver" }
+            "publisher": { "@id": "https://ernster.dev/PrintNexus/#oliver" }
         },
         {
             "@type": "Person",
-            "@id": "https://ernster.dev/3D-Printer-Launcher/#oliver",
+            "@id": "https://ernster.dev/PrintNexus/#oliver",
             "name": "Oliver Ernster",
             "url": "https://www.crankthecode.com",
             "sameAs": [
@@ -636,24 +636,24 @@ footer a { white-space: nowrap; }
         },
         {
             "@type": "SoftwareApplication",
-            "@id": "https://ernster.dev/3D-Printer-Launcher/#app",
-            "name": "3D-Printer-Launcher",
+            "@id": "https://ernster.dev/PrintNexus/#app",
+            "name": "PrintNexus",
             "applicationCategory": "UtilitiesApplication",
             "applicationSubCategory": "3D printing dashboard launcher and OBS overlay server",
             "operatingSystem": "Windows",
             "description": "A PySide6 desktop launcher that starts Qidi and Voron/Klipper temperature dashboards and a Qidi webcam restart helper from one window, with merged live logs, UI-based Moonraker configuration and OBS Browser Source overlays.",
-            "url": "https://ernster.dev/3D-Printer-Launcher/",
-            "downloadUrl": "https://github.com/oernster/3D-Printer-Launcher/releases",
-            "installUrl": "https://github.com/oernster/3D-Printer-Launcher/releases",
-            "releaseNotes": "https://github.com/oernster/3D-Printer-Launcher/releases",
-            "softwareHelp": "https://github.com/oernster/3D-Printer-Launcher#readme",
+            "url": "https://ernster.dev/PrintNexus/",
+            "downloadUrl": "https://github.com/oernster/PrintNexus/releases",
+            "installUrl": "https://github.com/oernster/PrintNexus/releases",
+            "releaseNotes": "https://github.com/oernster/PrintNexus/releases",
+            "softwareHelp": "https://github.com/oernster/PrintNexus#readme",
             "inLanguage": "en-GB",
-            "image": "https://ernster.dev/3D-Printer-Launcher/filament-512.png",
+            "image": "https://ernster.dev/PrintNexus/filament-512.png",
             "isAccessibleForFree": true,
             "license": "https://www.gnu.org/licenses/lgpl-3.0.html",
-            "author": { "@id": "https://ernster.dev/3D-Printer-Launcher/#oliver" },
-            "creator": { "@id": "https://ernster.dev/3D-Printer-Launcher/#oliver" },
-            "publisher": { "@id": "https://ernster.dev/3D-Printer-Launcher/#oliver" },
+            "author": { "@id": "https://ernster.dev/PrintNexus/#oliver" },
+            "creator": { "@id": "https://ernster.dev/PrintNexus/#oliver" },
+            "publisher": { "@id": "https://ernster.dev/PrintNexus/#oliver" },
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
             "featureList": [
                 "One window that launches multiple 3D-printing helper tools",
@@ -665,6 +665,7 @@ footer a { white-space: nowrap; }
                 "UI-based printer and Moonraker configuration, no code required",
                 "Local HTTP dashboards embeddable in OBS Studio as Browser Sources",
                 "Light and dark themes",
+                "A built-in guide to the window that shows each button beside what it does",
                 "In-app update check with download, skip and daily re-check",
                 "Free and open source under LGPL-3.0"
             ]

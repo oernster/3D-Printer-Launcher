@@ -1,6 +1,6 @@
-# 3D-Printer-Launcher
+# PrintNexus
 
-> **Commercial licences available.** 3D-Printer-Launcher is free and open source under the LGPL-3.0. If those terms do not suit what you are building, a commercial licence can be bought from me separately. It covers my own code; PySide6 (LGPL-3.0) and the other third-party libraries keep their own licences. See [commercial licensing](https://ernster.dev/commercial-licensing.html).
+> **Commercial licences available.** PrintNexus is free and open source under the LGPL-3.0. If those terms do not suit what you are building, a commercial licence can be bought from me separately. It covers my own code; PySide6 (LGPL-3.0) and the other third-party libraries keep their own licences. See [commercial licensing](https://ernster.dev/commercial-licensing.html).
 
 <img width="1314" height="751" alt="{56F2392A-F4FB-4848-AA1E-2DFB0C938970}" src="https://github.com/user-attachments/assets/7c754947-c6b3-4b80-91bf-7af26788301f" />
 
@@ -16,7 +16,8 @@ Non-programmer note: you can add a new printer from the launcher UI (no code).
 Only follow the "customising sensors" parts of [`SETUP_NEW_PRINTER.md`](SETUP_NEW_PRINTER.md)
 if your dashboard loads but some sensor values are missing.
 
-Small Windows launcher for my 3D-printer helper tools:
+PrintNexus, formerly 3D-Printer-Launcher, is a small Windows launcher for my
+3D-printer helper tools:
 
 - Qidi temperature dashboard (Flask app served by Waitress WSGI)
 - Voron/Generic Klipper temperature dashboard (Flask app served by Waitress WSGI)
@@ -92,10 +93,10 @@ program that installs it lives in [`installer/`](installer/).
 ## 2. Installing the launcher (end-user)
 
 1. Go to this repository's **Releases** page on GitHub and download the latest
-   `3D-Printer-Launcher-Setup.exe`.
+   `PrintNexus-Setup.exe`.
 2. Run it. It installs for your account only, so Windows does not ask for
-   administrator rights, into `%LOCALAPPDATA%\Programs\3D Printer Launcher`.
-3. Open **3D Printer Launcher** from the Start Menu.
+   administrator rights, into `%LOCALAPPDATA%\Programs\PrintNexus`.
+3. Open **PrintNexus** from the Start Menu.
 
 Setup installs the launcher, the three helper tools and a private copy of
 Python carrying exactly the libraries the tools use, so there is no Python to
@@ -106,6 +107,12 @@ a version, a repair or a reinstall. An update keeps your printers, the saved
 webcam password and the tool logs. Uninstall from Windows' Apps list or from
 setup itself; your printer list and settings are kept unless you ask setup to
 remove them too.
+
+Coming from 3D Printer Launcher: PrintNexus installs beside it rather than over
+it, so remove the old one from Windows' Apps list yourself. Your printer list
+comes across on its own the first time PrintNexus starts. The saved webcam
+password lived inside the old install, so enter it again in **Manage Printers /
+Tools**.
 
 
 ## 3. Python environment for running from source (Windows)
@@ -143,7 +150,7 @@ All Klipper printers are accessed via the Moonraker HTTP API. You configure
 *which* printers exist and how to contact each one entirely from the launcher
 UI.
 
-1. Start the 3D-Printer-Launcher.
+1. Start PrintNexus.
 2. Click **Manage Printers / Tools** in the tray or use the menu:
    **Settings → Manage Printers / Tools**. This opens
    [`manage_tools_dialog.py`](manage_tools_dialog.py).
@@ -179,15 +186,16 @@ the URL is derived from it.
 That file is **yours** and it is kept outside the application folder so an
 update cannot overwrite it:
 
-- Windows: `%APPDATA%\3D-Printer-Launcher\tools_config.json`
-- macOS and Linux: `~/.config/3D-Printer-Launcher/tools_config.json`
+- Windows: `%APPDATA%\PrintNexus\tools_config.json`
+- macOS and Linux: `~/.config/PrintNexus/tools_config.json`
 
 **File → Open Configuration Folder** opens that location for you. It is
 created on first run from the shipped
 [`tools_config.example.json`](tools_config.example.json) template, which
 contains placeholder addresses only, so a fresh install never points at
-somebody else's printer. If you previously kept a `tools_config.json` beside
-the application, it is migrated across automatically the first time.
+somebody else's printer. A configuration kept under the former name
+(`3D-Printer-Launcher`) or beside the application is carried across
+automatically the first time; the old file is left where it was.
 
 Most users never need to touch the Python code to change printers: use the
 Manage dialog instead. If you want to customise sensors or the HTML overlays
@@ -229,9 +237,11 @@ bar; hovering any of them names it. Left to right, in four groups:
   something to do
 - **Open all logs** (each tool's log file) and **Clear log** (the live log
   pane)
-- At the far right, **View licence**, the light and dark toggle, then
-  **About**. The toggle shows the appearance it would switch to: the sun while
-  the launcher is dark, which is how it starts.
+- At the far right, **View licence**, the light and dark toggle, **How it
+  works**, then **About**. The toggle shows the appearance it would switch to:
+  the sun while the launcher is dark, which is how it starts. **How it works**
+  is a guide to the window that reads itself, showing each tray picture beside
+  what it does.
 
 The tray and the menus run the same actions (see
 [`top_tray.py`](top_tray.py)).
@@ -242,7 +252,7 @@ The menu bar holds three menus:
   and Open Configuration Folder (where your printer list is kept).
 - **Settings**: Manage Printers / Tools and Light/Dark mode, which switches to
   whichever theme is not showing.
-- **About**: View licence, About and Check for updates.
+- **About**: View licence, How it works, About and Check for updates.
 
 The right-hand pane shows merged live output from all running tools. Each line
 is prefixed with the tool name by
@@ -348,18 +358,18 @@ layouts the launcher runs from.
 
 ## 11. Supporting the project
 
-3D-Printer-Launcher is free and stays free: there is no paid tier, no licence
+PrintNexus is free and stays free: there is no paid tier, no licence
 key and no feature held back behind a donation. If it saves you time, a
 contribution supports its upkeep. The same link sits at the bottom left of the
 launcher's own window; the launcher hands it to your browser and sends nothing
 itself.
 
-<a href="https://www.paypal.com/ncp/payment/BYQZH7K7D5VHG"><img src="docs/donate.png" alt="Donate to 3D-Printer-Launcher" width="120"></a>
+<a href="https://www.paypal.com/ncp/payment/BYQZH7K7D5VHG"><img src="docs/donate.png" alt="Donate to PrintNexus" width="120"></a>
 
 
 ## 12. Licence
 
-3D-Printer-Launcher is released under the [LGPL-3.0](LICENSE). A commercial
+PrintNexus is released under the [LGPL-3.0](LICENSE). A commercial
 licence for my own code is also available: see
 [commercial licensing](https://ernster.dev/commercial-licensing.html).
 
