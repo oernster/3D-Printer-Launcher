@@ -44,7 +44,6 @@ TRAY_ORDER = (
     None,
     "Open all logs",
     "Clear log",
-    None,
     "View licence",
     "Switch to light mode",
     "About",

@@ -108,7 +108,7 @@ class TopTray(QWidget):
 
         # The work sits at the left; what is about the launcher itself (its
         # licence, its look, About) is pushed to the far right by the stretch
-        # between the two, its rule travelling with it.
+        # between the two. The gap sets it apart, so it needs no rule.
         left: tuple[QWidget, ...] = (
             self.btn_open_development_folder,
             self.btn_open_configuration_folder,
@@ -121,7 +121,6 @@ class TopTray(QWidget):
             self.btn_clear_log,
         )
         right: tuple[QWidget, ...] = (
-            tray_separator(glyph_height),
             self.btn_licence,
             self.btn_theme,
             self.btn_about,
