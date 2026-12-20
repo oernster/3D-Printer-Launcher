@@ -1,10 +1,13 @@
-# What the bundled helper tools import: nothing else. The setup build
-# installs exactly this into the private runtime it ships (buildinstaller.py),
-# so an installed copy needs no venv and no Python of its own.
-# requirements.txt includes this file, so a development venv has them too.
-# Flask carries its async extra (asgiref) because the dashboards' routes are
-# async views; without it every request answers 500.
+# What the bundled helper tools import, plus what a declared extra brings in:
+# nothing else. The setup build installs exactly this into the private runtime
+# it ships (buildinstaller.py), so an installed copy needs no venv and no
+# Python of its own. requirements.txt includes this file, so a development
+# venv has them too.
+# Flask carries its async extra because the dashboards' routes are async
+# views; without it every request answers 500. asgiref is what that extra
+# installs, pinned here so the shipped runtime matches the development venv.
 aiohttp==3.14.3
+asgiref==3.13.0
 Flask[async]==3.1.3
 paramiko==5.0.0
 waitress==3.0.2

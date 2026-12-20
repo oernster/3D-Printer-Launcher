@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import ast
+import importlib.metadata
 import pathlib
 import subprocess
 import sys
 
 import pytest
+from packaging.requirements import Requirement
 
 import buildinstaller
 from app_spec import TOOL_DIR_NAMES
@@ -18,6 +20,24 @@ ON_WINDOWS = sys.platform == "win32"
 
 def root_modules(repo_root: pathlib.Path) -> set[str]:
     return {path.stem for path in repo_root.glob("*.py")}
+
+
+def extra_packages(requirements: pathlib.Path) -> set[str]:
+    """What the extras declared in a requirements file install, read from the
+    installed packages' own metadata, so nothing here repeats a name."""
+    brought = set()
+    for line in requirements.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith(buildinstaller.COMMENT):
+            continue
+        declared = Requirement(line)
+        for dependency in importlib.metadata.requires(declared.name) or []:
+            needed = Requirement(dependency)
+            if needed.marker and any(
+                needed.marker.evaluate({"extra": extra}) for extra in declared.extras
+            ):
+                brought.add(needed.name.lower())
+    return brought
 
 
 def imported_names(path: pathlib.Path) -> set[str]:
@@ -72,7 +92,7 @@ class TestRuntimeBuild:
         )
         assert written == ["python313.zip", ".", "Lib\\site-packages", "import site"]
 
-    def test_the_requirements_name_exactly_what_the_tools_import(self, repo_root):
+    def test_the_requirements_name_exactly_what_the_tools_need(self, repo_root):
         names = set(buildinstaller.import_names(buildinstaller.REQUIREMENTS))
         third_party = set()
         for relative in build_payload.tool_files(repo_root):
@@ -86,7 +106,10 @@ class TestRuntimeBuild:
             for name in TOOL_DIR_NAMES
             for path in (repo_root / name).glob("*.py")
         }
-        assert names == third_party - local - {"__future__"}
+        # An extra's packages are pinned beside it so the shipped runtime
+        # matches the development venv, though no tool imports them by name.
+        brought = extra_packages(buildinstaller.REQUIREMENTS)
+        assert names == (third_party - local - {"__future__"}) | brought
 
     def test_async_views_ship_flask_with_its_async_extra(self, repo_root):
         # Flask runs an async view only with asgiref, which the async extra
