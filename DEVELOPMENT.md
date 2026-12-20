@@ -190,8 +190,9 @@ users download. The release is Windows only.
    - `--enable-plugin=pyside6`
    - `--windows-console-mode=disable`
    - `--windows-icon-from-ico=filament.ico`
-   - `--product-name`, `--product-version` and `--file-version`, all derived
-     from the `VERSION` file
+   - `--product-name` and `--file-description` from [`version.py`](version.py)
+   - `--product-version` and `--file-version`, both derived from the `VERSION`
+     file
    - `--include-data-dir=assets=assets`, the artwork the tray buttons wear
      (the sun and moon named once in [`styles.py`](styles.py), the donate
      mark in [`bottom_tray.py`](bottom_tray.py), the rest in
@@ -233,7 +234,9 @@ tools, per user and without administrator rights.
    zipped under `build\installer-stage`. A tool folder's saved webcam password
    and logs are never shipped.
 4. Compile [`installer/app.py`](installer/app.py) into one file carrying that
-   payload, the icon, the header mark, the toggle artwork and the licence.
+   payload, the icon, the header mark, the toggle artwork, the licence and the
+   licence picture its Licence button wears. Nuitka runs on one job per core,
+   capped at eight: above that, compressing the payload ran out of memory.
 5. Move it to `dist-installer\3D-Printer-Launcher-Setup.exe`.
 
 To build from an embeddable zip you already have, rather than the cached or
@@ -382,8 +385,8 @@ load.
 
 For most cases you should prefer the UI:
 
-- Open **Settings → Manage Printers / Tools** or click **Manage printers** in the
-  top bar.
+- Open **Settings → Manage Printers / Tools** or press the Manage button in
+  the tray across the top of the window.
 - Edit the fields as described in the main [`README.md`](README.md).
 - Press **Save changes**: the launcher reloads the config and rebuilds its
   `AppRunner` cards live.

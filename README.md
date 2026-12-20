@@ -32,9 +32,10 @@ The launcher also checks for updates: shortly after launch and once a day
 while running, it asks GitHub anonymously whether a newer published release
 exists, with About > Check for updates doing the same on demand. If one is
 found you choose Download, Skip this version or Later; a skipped version
-never prompts again and a failed check stays silent. Beyond that check and
-the Moonraker traffic on your own network, the launcher makes no other
-outbound calls.
+never prompts again and a failed check stays silent. Beyond that check, the
+only outbound traffic is to your own printers: the dashboards query Moonraker
+and the webcam helper connects over SSH. The donate button hands its page to
+your browser rather than fetching anything itself.
 
 End-users are expected to download the setup program from this repository's
 GitHub Releases page (section 2). Building from source is optional and is
@@ -149,6 +150,7 @@ UI.
 3. In the left list select an existing printer/tool or click **Add** to create
    a new one.
 4. On the right, configure:
+   - **Enabled**: only enabled entries get a card in the main window.
    - **Label**: how the card appears in the main window (e.g. `Voron 2.4`,
      `Qidi X-Plus`).
    - **Project dir**: the folder containing the backend script (typically
@@ -157,9 +159,9 @@ UI.
    - **Moonraker IP/host**: just the hostname or IP of the printer running
      Moonraker (e.g. `voron.local`).
    - **Moonraker API port**: TCP port where Moonraker listens (default `7125`).
-    - **Dashboard port**: local dashboard UI port (e.g. `5000`, `5001`, `5002`);
-      use a different value per printer if you want multiple dashboards at the
-      same time.
+   - **Dashboard port**: local dashboard UI port (e.g. `5000`, `5001`, `5002`);
+     use a different value per printer if you want multiple dashboards at the
+     same time.
    - **Kind**: `normal` for regular tools, `oneshot` for one-shot helpers
      (this hides the Stop button and shows a single Run action).
    - **Webcam password**: only relevant for the Qidi Webcam restart tool; this

@@ -24,8 +24,8 @@ If you just want the launcher to talk to another printer, you usually **do not**
 need to edit any Python or HTML.
 
 1. Open the launcher.
-2. Click **Manage printers** in the top bar (the same dialog is under
-   **Settings → Manage Printers / Tools**).
+2. Press the Manage button in the tray across the top of the window (the
+   same dialog is under **Settings → Manage Printers / Tools**).
 3. Click **Add**.
 4. Set:
    - **Label** (any name you like)
@@ -486,9 +486,10 @@ The Qidi webcam restart helper connects to your printer over SSH. To avoid
 committing passwords to Git, credentials are loaded from a small JSON file
 that is **ignored by version control**.
 
-1. In the `qidiwebcamdrestart/` folder, create a file
-   `credentials.json` (this path is already listed in
-   [`.gitignore`](.gitignore)).
+1. The **Webcam password** field in **Manage Printers / Tools** writes this
+   file for you. To write it by hand instead, create
+   `credentials.json` in the `qidiwebcamdrestart/` folder (this path is
+   already listed in [`.gitignore`](.gitignore)).
 
    Minimum structure:
 
@@ -519,9 +520,9 @@ If you want a completely separate overlay (e.g. for a second Voron):
    ```
 
 2. Adjust the backend:
-    - Rename the Flask app/module if desired.
-    - Update `MOONRAKER_API_URL` or `config.json` / `--moonraker-url` settings
-      to point at the new printer.
+   - Rename the Flask app/module if desired.
+   - Update `MOONRAKER_API_URL` or `config.json` / `--moonraker-url` settings
+     to point at the new printer.
    - Tweak `TEMPERATURE_SENSORS` / `TEMPERATURE_SENSOR_NAMES` (Voron) or
      `TEMPERATURE_SENSORS` (Qidi) as described above.
 
@@ -538,8 +539,8 @@ dashboard folders just to add another Klipper printer. Instead you can:
 
 1. Reuse the existing `VoronTemps/` backend and HTML.
 2. Open the launcher and use **Manage Printers / Tools** to add a new entry
-    pointing at `VoronTemps/app.py` with a different label, Moonraker host, API
-    port and dashboard port.
+   pointing at `VoronTemps/app.py` with a different label, Moonraker host, API
+   port and dashboard port.
 
 ### Notes / common pitfalls
 
