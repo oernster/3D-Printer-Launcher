@@ -138,9 +138,14 @@ def build_styles(theme: str = "dark") -> str:
     /* The tray across the top: one band, picture buttons, themed rules.
        A tray button's padding plus border is TRAY_BUTTON_CHROME_PX in
        tray_icons.py on each axis; change one and change the other. */
-    QWidget#TopTray {{
+    QWidget#TopTray, QWidget#BottomTray {{
         background: {t["panel"]};
         border-bottom: 1px solid {t["border"]};
+    }}
+    /* The foot wears the head's band; only its rule moves to the other edge. */
+    QWidget#BottomTray {{
+        border-bottom: none;
+        border-top: 1px solid {t["border"]};
     }}
     QPushButton#TrayButton {{
         background: transparent;

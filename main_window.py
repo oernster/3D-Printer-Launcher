@@ -18,16 +18,23 @@ from PySide6.QtWidgets import (
 )
 
 from app_spec import BASE_DIR, AppSpec
+from bottom_tray import BottomTray
 from config import config_path, enabled_specs
 from credits import OPEN_SOURCE_CREDITS
 from licence_dialog import LicenceDialog
+from links import open_externally
 from manage_tools_dialog import ManageToolsDialog
 from menus import MenuActions, build_menus
 from runner_widget import AppRunner
 from styles import DARK, LIGHT, build_styles
 from top_tray import TopTray, TrayActions
 from tray_icons import tray_glyph_height
-from version import APP_NAME, AUTHOR, COPYRIGHT_YEAR, __version__
+from version import APP_NAME, AUTHOR, COPYRIGHT_YEAR, DONATE_URL, __version__
+
+# What the status bar says when the desktop will not open the donation page,
+# and how long it stays.
+DONATE_REFUSED = "Could not open a browser for the donation page"
+STATUS_MESSAGE_MS = 8000
 
 # The licence the launcher ships beside itself; the line shown above it.
 LICENCE_FILENAME = "LICENSE"
@@ -81,6 +88,12 @@ class MainWindow(QMainWindow):
         column = QVBoxLayout(central)
         column.setContentsMargins(0, 0, 0, 0)
         column.setSpacing(0)
+        # Measured off a button wearing this window's styles, then detached at
+        # once. A child left behind would be drawn in the window's corner;
+        # deleteLater would leave it there until the event loop next ran.
+        reference = QPushButton(self)
+        glyph_height = tray_glyph_height(reference)
+        reference.setParent(None)
         self.top_tray = TopTray(
             TrayActions(
                 menu=menu_actions,
@@ -89,7 +102,7 @@ class MainWindow(QMainWindow):
                 open_all_logs=self.open_all_logs,
                 clear_log=self.log_view.clear,
             ),
-            tray_glyph_height(QPushButton(self)),
+            glyph_height,
             self.theme,
             central,
         )
@@ -98,6 +111,8 @@ class MainWindow(QMainWindow):
         column.addWidget(self.top_tray)
         body = QWidget()
         column.addWidget(body, 1)
+        self.bottom_tray = BottomTray(self.open_donation, glyph_height, central)
+        column.addWidget(self.bottom_tray)
         root = QHBoxLayout(body)
         root.setContentsMargins(16, 16, 16, 16)
         root.setSpacing(16)
@@ -213,6 +228,18 @@ class MainWindow(QMainWindow):
         dev = BASE_DIR
         if dev.exists():
             QDesktopServices.openUrl(dev.as_uri())
+
+    def open_donation(self) -> None:
+        """Hand the donation page to whatever the desktop opens links with.
+
+        The launcher opens no connection of its own here: the address goes
+        outward and the browser does the asking. A desktop that declines says
+        so in the status bar, since silence would leave a button that appears
+        to do nothing.
+        """
+
+        if not open_externally(DONATE_URL):
+            self.statusBar().showMessage(DONATE_REFUSED, STATUS_MESSAGE_MS)
 
     def open_license(self) -> None:
         """Show the LGPL-3.0 text in a dialog of the launcher's own."""

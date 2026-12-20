@@ -28,6 +28,11 @@ AUTHOR = "Oliver Ernster"
 # The year the About box's copyright line carries.
 COPYRIGHT_YEAR = 2026
 
+# Where the donate button sends a browser. The only address the launcher knows
+# for it; the address is handed to the desktop rather than fetched, so nothing
+# here opens a connection of its own.
+DONATE_URL = "https://www.paypal.com/ncp/payment/BYQZH7K7D5VHG"
+
 VERSION_FILENAME = "VERSION"
 
 FALLBACK_VERSION = "0.0.0-dev"

@@ -121,3 +121,20 @@ class TestTopTray:
         button = tray_button("no-such-picture.png", "Words instead", 40)
         assert button.icon().isNull()
         assert button.text() == "Words instead"
+
+    def test_measuring_the_tray_leaves_no_button_behind(self, qt_app, populated_config):
+        """The button the tray is measured against once sat in the corner."""
+
+        from PySide6.QtWidgets import QPushButton
+
+        from main_window import MainWindow
+
+        window = MainWindow()
+        window.show()
+        qt_app.processEvents()
+        blank = [
+            button
+            for button in window.findChildren(QPushButton)
+            if button.isVisible() and not button.text() and not button.toolTip()
+        ]
+        assert blank == []

@@ -342,7 +342,18 @@ scripts, [`buildexe.py`](buildexe.py) for the launcher exe and
 layouts the launcher runs from.
 
 
-## 11. Licence
+## 11. Supporting the project
+
+3D-Printer-Launcher is free and stays free: there is no paid tier, no licence
+key and no feature held back behind a donation. If it saves you time, a
+contribution supports its upkeep. The same link sits at the bottom left of the
+launcher's own window; the launcher hands it to your browser and sends nothing
+itself.
+
+<a href="https://www.paypal.com/ncp/payment/BYQZH7K7D5VHG"><img src="docs/donate.png" alt="Donate to 3D-Printer-Launcher" width="120"></a>
+
+
+## 12. Licence
 
 3D-Printer-Launcher is released under the [LGPL-3.0](LICENSE). A commercial
 licence for my own code is also available: see

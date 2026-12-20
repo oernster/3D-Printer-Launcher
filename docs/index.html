@@ -154,6 +154,21 @@
         .secondary { border: 1px solid var(--border); color: var(--text); }
         .secondary:hover { border-color: var(--accent); transform: translateY(-1px); }
 
+        /* The donate mark sits left of its label. Sized in em against the
+           button's own type so the two stay in proportion; display: block drops
+           the inline descender space under the artwork. The button is taller
+           than a text-only one on purpose: the mark is a picture, not a glyph. */
+        .actions a.donate {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .actions a.donate img {
+            display: block;
+            height: 2.7em;
+            width: auto;
+        }
+
         .minor-detail {
             margin-top: 28px;
             font-size: 14px;
@@ -550,6 +565,23 @@ footer a { white-space: nowrap; }
                      alt="The 3D-Printer-Launcher main window: one card per tool with status badges and Start, Stop, Open log and Open folder buttons, beside a merged live log pane on the right.">
                 <figcaption>One card per tool, live merged logs on the right, a tray of picture buttons across the top.</figcaption>
             </figure>
+        </section>
+
+        <!-- Support -->
+        <section class="section" id="support" aria-labelledby="support-h">
+            <h2 id="support-h">Supporting 3D-Printer-Launcher</h2>
+            <p class="lead">
+                3D-Printer-Launcher is free and stays free. There is no paid tier, no licence key and no feature
+                held back behind a donation. If it has saved you an evening of juggling terminals, a contribution
+                supports its maintenance and continued development. The same link sits at the foot of the
+                launcher's own window.
+            </p>
+            <div class="actions">
+                <a class="secondary donate" href="https://www.paypal.com/ncp/payment/BYQZH7K7D5VHG">
+                    <img src="donate.png" alt="">
+                    Donate
+                </a>
+            </div>
         </section>
 
     </main>

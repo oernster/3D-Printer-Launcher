@@ -16,6 +16,8 @@ the setup program from this repository's GitHub Releases page and follow
 - The menu bar (File, Settings, About), its order and its wording: [`menus.py`](menus.py)
 - The tray of picture buttons across the top, its order and its toggle: [`top_tray.py`](top_tray.py)
 - How a tray button wears its picture (crop, scale by height, cache, fallback to words): [`tray_icons.py`](tray_icons.py)
+- The strip along the foot of the window with the donate button, three quarters of the tray's height: [`bottom_tray.py`](bottom_tray.py); the address lives in [`version.py`](version.py)
+- Handing a link to the desktop's browser, the seam the donate tests stand in front of: [`links.py`](links.py)
 - The licence dialog, shared with the setup program: [`licence_dialog.py`](licence_dialog.py)
 - The gentle auto-scroll the licence text reads itself with: [`auto_scroller.py`](auto_scroller.py)
 - Per-tool runner widget: [`runner_widget.py`](runner_widget.py)
@@ -190,7 +192,8 @@ users download. The release is Windows only.
    - `--product-name`, `--product-version` and `--file-version`, all derived
      from the `VERSION` file
    - `--include-data-dir=assets=assets`, the artwork the tray buttons wear
-     (the sun and moon named once in [`styles.py`](styles.py), the rest in
+     (the sun and moon named once in [`styles.py`](styles.py), the donate
+     mark in [`bottom_tray.py`](bottom_tray.py), the rest in
      [`top_tray.py`](top_tray.py))
    - `--follow-imports`
    - `--output-dir=dist`
