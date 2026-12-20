@@ -15,6 +15,11 @@ drop straight into OBS. It ships with:
 
 Printers are added and edited from the window, with no code.
 
+Here is the Voron dashboard on stream, an OBS Browser Source over the printer's
+webcam (setting that up is covered in [`OBS.md`](OBS.md)):
+
+<img width="975" height="734" alt="The Voron dashboard as an OBS overlay on the printer's webcam feed: the printer's name and Moonraker address, nine readings in a grid (extruder, heater bed, chamber, MCU, internals, NucBox, NH36, Cartographer and part cooling fan) and a print progress bar at 56.2%." src="docs/output.png" />
+
 
 ## Who it is for and who it is not for
 
