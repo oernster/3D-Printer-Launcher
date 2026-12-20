@@ -18,6 +18,7 @@ per-file-ignores =
     tests/conftest.py:E402
     tests/test_ui_smoke.py:E402
     tests/test_installer_ui.py:E402
+    tests/test_auto_scroller.py:E402
 
 exclude =
     .git,

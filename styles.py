@@ -7,22 +7,26 @@ from pathlib import Path
 DARK = "dark"
 LIGHT = "light"
 
-# The artwork for each appearance: the launcher's theme buttons wear these and
-# the setup program's toggle shows the one it would switch to. The images live
-# in assets/ beside this module, which a onefile build unpacks alongside it; the
-# glyphs stand in wherever an image is missing.
+# The artwork for each appearance: the launcher's tray toggle and the setup
+# program's both show the one they would switch to. The images live in assets/
+# beside this module, which a onefile build unpacks alongside it; the setup
+# program's glyphs stand in wherever an image is missing.
 ASSETS_DIR_NAME = "assets"
 LIGHT_MODE_IMAGE = "light-mode.png"
 DARK_MODE_IMAGE = "dark-mode.png"
 LIGHT_GLYPH = "☀"
 DARK_GLYPH = "🌙"
 THEME_IMAGES = {LIGHT: LIGHT_MODE_IMAGE, DARK: DARK_MODE_IMAGE}
-THEME_GLYPHS = {LIGHT: LIGHT_GLYPH, DARK: DARK_GLYPH}
+
+
+def asset_path(name: str) -> Path:
+    """Where the bundled picture `name` sits, whether or not it is there."""
+    return Path(__file__).resolve().parent / ASSETS_DIR_NAME / name
 
 
 def theme_image(mode: str) -> Path:
     """Where the artwork for one appearance sits, whether or not it is there."""
-    return Path(__file__).resolve().parent / ASSETS_DIR_NAME / THEME_IMAGES[mode]
+    return asset_path(THEME_IMAGES[mode])
 
 
 THEMES = {
@@ -131,17 +135,29 @@ def build_styles(theme: str = "dark") -> str:
         border: 1px solid {t["border"]};
     }}
 
-    /* Small icon buttons for theme toggle */
-    QPushButton#IconButton {{
-        padding: 6px 10px;
-        border-radius: 12px;
-        font-weight: 900;
+    /* The tray across the top: one band, picture buttons, themed rules.
+       A tray button's padding plus border is TRAY_BUTTON_CHROME_PX in
+       tray_icons.py on each axis; change one and change the other. */
+    QWidget#TopTray {{
+        background: {t["panel"]};
+        border-bottom: 1px solid {t["border"]};
     }}
-
-    /* Highlight the active theme button */
-    QPushButton#IconButton[active="true"] {{
+    QPushButton#TrayButton {{
+        background: transparent;
+        padding: 2px;
+        border: 2px solid transparent;
+        border-radius: 10px;
+    }}
+    QPushButton#TrayButton:enabled:hover, QPushButton#TrayButton:enabled:focus {{
         background: {t["btn_hover"]};
-        border: 1px solid {t["border_strong"]};
+        border: 2px solid {t["border_strong"]};
+    }}
+    QPushButton#TrayButton:disabled {{
+        background: transparent;
+        border: 2px solid transparent;
+    }}
+    QFrame#TraySeparator {{
+        color: {t["border_strong"]};
     }}
 
     /* Gradient primary buttons */

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtGui import QDesktopServices, QIcon
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -24,7 +24,9 @@ from licence_dialog import LicenceDialog
 from manage_tools_dialog import ManageToolsDialog
 from menus import MenuActions, build_menus
 from runner_widget import AppRunner
-from styles import DARK, LIGHT, THEME_GLYPHS, build_styles, theme_image
+from styles import DARK, LIGHT, build_styles
+from top_tray import TopTray, TrayActions
+from tray_icons import tray_glyph_height
 from version import APP_NAME, AUTHOR, COPYRIGHT_YEAR, __version__
 
 # The licence the launcher ships beside itself; the line shown above it.
@@ -42,30 +44,6 @@ MIN_WINDOW_HEIGHT = 700
 LEFT_PANEL_INITIAL_WIDTH = 500
 RIGHT_PANEL_INITIAL_WIDTH = 480
 LEFT_PANEL_MIN_WIDTH = 360
-
-# The light and dark buttons, in logical pixels: the artwork they wear and the
-# button around it.
-THEME_ICON_PX = 22
-THEME_BUTTON_WIDTH = 44
-THEME_BUTTON_HEIGHT = 36
-
-
-def theme_button(mode: str) -> QPushButton:
-    """A button choosing one appearance, wearing that appearance's artwork.
-
-    The glyph stands in when the image is missing, so the button is never blank.
-    """
-    button = QPushButton()
-    image = theme_image(mode)
-    if image.is_file():
-        button.setIcon(QIcon(str(image)))
-        button.setIconSize(QSize(THEME_ICON_PX, THEME_ICON_PX))
-    else:
-        button.setText(THEME_GLYPHS[mode])
-    button.setObjectName("IconButton")
-    button.setToolTip(f"Switch to the {mode} appearance")
-    button.setFixedSize(THEME_BUTTON_WIDTH, THEME_BUTTON_HEIGHT)
-    return button
 
 
 class MainWindow(QMainWindow):
@@ -87,10 +65,40 @@ class MainWindow(QMainWindow):
         self.log_view.setLineWrapMode(QPlainTextEdit.WidgetWidth)
         self.log_view.setObjectName("LogView")
 
-        # Root layout
+        # What each menu entry runs; the tray's matching buttons run the same.
+        menu_actions = MenuActions(
+            open_development_folder=self.open_dev_folder,
+            open_configuration_folder=self.open_config_folder,
+            manage_printers=self.open_manage_tools,
+            toggle_theme=self.toggle_theme,
+            view_licence=self.open_license,
+            about=self.show_about,
+        )
+
+        # Root layout: the tray across the top, the two panels beneath it.
         central = QWidget()
         central.setObjectName("Root")
-        root = QHBoxLayout(central)
+        column = QVBoxLayout(central)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(0)
+        self.top_tray = TopTray(
+            TrayActions(
+                menu=menu_actions,
+                start_all=self.start_all,
+                stop_all=self.stop_all,
+                open_all_logs=self.open_all_logs,
+                clear_log=self.log_view.clear,
+            ),
+            tray_glyph_height(QPushButton(self)),
+            self.theme,
+            central,
+        )
+        self.btn_start_all = self.top_tray.btn_start_all
+        self.btn_stop_all = self.top_tray.btn_stop_all
+        column.addWidget(self.top_tray)
+        body = QWidget()
+        column.addWidget(body, 1)
+        root = QHBoxLayout(body)
         root.setContentsMargins(16, 16, 16, 16)
         root.setSpacing(16)
 
@@ -103,56 +111,6 @@ class MainWindow(QMainWindow):
         left_layout = QVBoxLayout(left)
         left_layout.setContentsMargins(12, 12, 12, 12)
         left_layout.setSpacing(12)
-
-        # Topbar (two-row layout so button text is never crushed)
-        topbar_col = QVBoxLayout()
-        topbar_col.setSpacing(6)
-
-        topbar_main = QHBoxLayout()
-        topbar_main.setSpacing(10)
-
-        topbar_secondary = QHBoxLayout()
-        topbar_secondary.setSpacing(8)
-
-        self.btn_start_all = QPushButton("Start all")
-        self.btn_stop_all = QPushButton("Stop all")
-        self.btn_open_logs = QPushButton("Open all logs")
-        self.btn_clear = QPushButton("Clear log")
-        self.btn_manage_printers = QPushButton("Manage printers")
-
-        self.btn_start_all.setObjectName("PrimaryButton")
-        self.btn_stop_all.setObjectName("PrimaryButton")
-        self.btn_manage_printers.setObjectName("PrimaryButton")
-
-        self.btn_light = theme_button(LIGHT)
-        self.btn_dark = theme_button(DARK)
-
-        self.btn_start_all.clicked.connect(self.start_all)
-        self.btn_stop_all.clicked.connect(self.stop_all)
-        self.btn_open_logs.clicked.connect(self.open_all_logs)
-        self.btn_clear.clicked.connect(self.log_view.clear)
-        self.btn_manage_printers.clicked.connect(self.open_manage_tools)
-
-        self.btn_light.clicked.connect(lambda: self.set_theme(LIGHT))
-        self.btn_dark.clicked.connect(lambda: self.set_theme(DARK))
-
-        # First row: main actions (start/stop/manage)
-        topbar_main.addWidget(self.btn_start_all)
-        topbar_main.addWidget(self.btn_stop_all)
-        topbar_main.addWidget(self.btn_manage_printers)
-        topbar_main.addStretch(1)
-
-        # Second row: logs + theme toggles
-        topbar_secondary.addWidget(self.btn_open_logs)
-        topbar_secondary.addWidget(self.btn_clear)
-        topbar_secondary.addStretch(1)
-        topbar_secondary.addWidget(self.btn_light)
-        topbar_secondary.addWidget(self.btn_dark)
-
-        topbar_col.addLayout(topbar_main)
-        topbar_col.addLayout(topbar_secondary)
-
-        left_layout.addLayout(topbar_col)
 
         # Cards container inside scroll
         cards_container = QWidget()
@@ -206,17 +164,7 @@ class MainWindow(QMainWindow):
 
         # The About menu is kept so the entrypoint's update check can add its
         # entry last without this module importing it.
-        self.about_menu = build_menus(
-            self,
-            MenuActions(
-                open_development_folder=self.open_dev_folder,
-                open_configuration_folder=self.open_config_folder,
-                manage_printers=self.open_manage_tools,
-                toggle_theme=self.toggle_theme,
-                view_licence=self.open_license,
-                about=self.show_about,
-            ),
-        )
+        self.about_menu = build_menus(self, menu_actions)
         self.update_controller = None
 
         # Apply initial theme once UI is wired up
@@ -230,13 +178,8 @@ class MainWindow(QMainWindow):
         self.theme = theme
         self.setStyleSheet(build_styles(self.theme))
 
-        # Highlight active icon button so you can see current theme
-        if hasattr(self, "btn_light") and hasattr(self, "btn_dark"):
-            self.btn_light.setProperty("active", theme == LIGHT)
-            self.btn_dark.setProperty("active", theme == DARK)
-            for btn in (self.btn_light, self.btn_dark):
-                btn.style().unpolish(btn)
-                btn.style().polish(btn)
+        # The toggle offers whichever appearance is not showing.
+        self.top_tray.show_theme(theme)
 
     def toggle_theme(self) -> None:
         """Switch to whichever theme is not showing."""

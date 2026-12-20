@@ -14,7 +14,10 @@ the setup program from this repository's GitHub Releases page and follow
 - Persistent tool/printer config model: [`config.py`](config.py) (see `ToolEntry`, `load_tools_config()`)
 - Main window UI: [`main_window.py`](main_window.py)
 - The menu bar (File, Settings, About), its order and its wording: [`menus.py`](menus.py)
+- The tray of picture buttons across the top, its order and its toggle: [`top_tray.py`](top_tray.py)
+- How a tray button wears its picture (crop, scale by height, cache, fallback to words): [`tray_icons.py`](tray_icons.py)
 - The licence dialog, shared with the setup program: [`licence_dialog.py`](licence_dialog.py)
+- The gentle auto-scroll the licence text reads itself with: [`auto_scroller.py`](auto_scroller.py)
 - Per-tool runner widget: [`runner_widget.py`](runner_widget.py)
 - Tools/printers management dialog: [`manage_tools_dialog.py`](manage_tools_dialog.py)
 - The dialog's per-entry editor form: [`tool_form.py`](tool_form.py)
@@ -186,8 +189,9 @@ users download. The release is Windows only.
    - `--windows-icon-from-ico=filament.ico`
    - `--product-name`, `--product-version` and `--file-version`, all derived
      from the `VERSION` file
-   - `--include-data-dir=assets=assets`, the sun and moon artwork the theme
-     buttons wear (named once in [`styles.py`](styles.py))
+   - `--include-data-dir=assets=assets`, the artwork the tray buttons wear
+     (the sun and moon named once in [`styles.py`](styles.py), the rest in
+     [`top_tray.py`](top_tray.py))
    - `--follow-imports`
    - `--output-dir=dist`
    - `--output-filename=3D-Printer-Launcher.exe`

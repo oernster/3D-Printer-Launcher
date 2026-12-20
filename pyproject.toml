@@ -37,6 +37,7 @@ ignore = [
 # The test suite does the same to import the flat modules at the root.
 "tests/conftest.py" = ["E402"]
 "tests/test_ui_smoke.py" = ["E402"]
+"tests/test_auto_scroller.py" = ["E402"]
 # S104 reads four-part version strings such as "0.0.0.0" and the allow-list
 # entry naming the bind-to-everything address, as bind addresses. Nothing in
 # the test suite opens a socket.

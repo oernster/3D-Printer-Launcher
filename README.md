@@ -143,7 +143,7 @@ All Klipper printers are accessed via the Moonraker HTTP API. You configure
 UI.
 
 1. Start the 3D-Printer-Launcher.
-2. Click **Manage printers** in the top bar or use the menu:
+2. Click **Manage Printers / Tools** in the tray or use the menu:
    **Settings → Manage Printers / Tools**. This opens
    [`manage_tools_dialog.py`](manage_tools_dialog.py).
 3. In the left list select an existing printer/tool or click **Add** to create
@@ -216,15 +216,21 @@ Each card shows:
   - **Open folder**: opens the underlying project directory in your file
     manager
 
-The top bar provides:
+A tray of picture buttons runs across the top of the window, beneath the menu
+bar; hovering any of them names it. Left to right, in four groups:
 
-- **Start all / Stop all**: bulk control over all tools at once; the buttons
-  enable/disable themselves based on whether any tools are running.
-- **Open all logs**: opens each tool's log file
-- **Clear log**: clears the live log pane
-- **Sun / moon**: two buttons wearing the sun and moon artwork switch between
-  the light and dark themes; the one in use is highlighted (see
-  `MainWindow.set_theme()`)
+- **Open Development Folder** and **Open Configuration Folder**
+- **Manage Printers / Tools**, then **Start all** and **Stop all**: bulk
+  control over every tool at once; each enables itself only when it has
+  something to do
+- **Open all logs** (each tool's log file) and **Clear log** (the live log
+  pane)
+- **View licence**, the light and dark toggle, then **About**. The toggle
+  shows the appearance it would switch to: the sun while the launcher is dark,
+  which is how it starts.
+
+The tray and the menus run the same actions (see
+[`top_tray.py`](top_tray.py)).
 
 The menu bar holds three menus:
 

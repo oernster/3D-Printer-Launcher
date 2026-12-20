@@ -22,13 +22,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
 from app_spec import KIND_NORMAL, KIND_ONESHOT, AppSpec
-from config import ToolEntry, default_tools, save_tools_config
-
-
-@pytest.fixture
-def populated_config(config_dir):
-    save_tools_config(default_tools())
-    return config_dir
+from config import ToolEntry, default_tools
 
 
 class TestAppRunnerCard:
@@ -182,52 +176,26 @@ class TestAboutMenuDialogs:
         assert kind is LicenceDialog
         assert text == (BASE_DIR / LICENCE_FILENAME).read_text(encoding="utf-8")
 
+    def test_the_licence_reads_itself(self, qt_app, populated_config):
+        from auto_scroller import AutoScroller
+        from main_window import MainWindow
+
+        kind, overflow = _read_modal(
+            MainWindow().open_license,
+            lambda dialog: (
+                type(dialog.scroller),
+                dialog.body.verticalScrollBar().maximum(),
+            ),
+        )
+        assert kind is AutoScroller
+        assert overflow > 0, "a licence that fits would never move"
+
     def test_about_names_the_author_and_the_copyright(self, qt_app, populated_config):
         from main_window import MainWindow
         from version import AUTHOR, COPYRIGHT_YEAR
 
         text = _read_modal(MainWindow().show_about, lambda dialog: dialog.text())
         assert f"by {AUTHOR}\n© {AUTHOR} {COPYRIGHT_YEAR}" in text
-
-
-class TestThemeArtwork:
-    """The light and dark buttons wear the sun and moon, which the build ships."""
-
-    def test_both_images_sit_where_the_launcher_looks(self):
-        from styles import DARK, LIGHT, theme_image
-
-        for mode in (LIGHT, DARK):
-            assert theme_image(mode).is_file(), mode
-
-    def test_the_build_carries_the_folder_they_sit_in(self):
-        from buildexe import build_command
-        from styles import ASSETS_DIR_NAME
-
-        wanted = f"--include-data-dir={ASSETS_DIR_NAME}={ASSETS_DIR_NAME}"
-        assert wanted in build_command()
-
-    def test_the_buttons_wear_the_artwork_rather_than_a_glyph(
-        self, qt_app, populated_config
-    ):
-        from main_window import MainWindow
-
-        window = MainWindow()
-        for button in (window.btn_light, window.btn_dark):
-            assert not button.icon().isNull()
-            assert button.text() == ""
-        assert window.btn_light.icon().cacheKey() != window.btn_dark.icon().cacheKey()
-
-    def test_a_missing_image_falls_back_to_the_glyph(
-        self, qt_app, monkeypatch, tmp_path
-    ):
-        import main_window
-        from styles import DARK, LIGHT, THEME_GLYPHS
-
-        monkeypatch.setattr(main_window, "theme_image", lambda mode: tmp_path / mode)
-        for mode in (LIGHT, DARK):
-            button = main_window.theme_button(mode)
-            assert button.icon().isNull()
-            assert button.text() == THEME_GLYPHS[mode]
 
 
 class TestToolForm:

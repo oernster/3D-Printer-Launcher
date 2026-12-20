@@ -19,6 +19,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from auto_scroller import AutoScroller
+
 LICENCE_HEIGHT_PX = 640
 MISSING_TEXT = "The licence text could not be found."
 SIDES = 2  # a frame or a margin is paid on the left and again on the right
@@ -50,6 +52,9 @@ class LicenceDialog(QDialog):
         self.body = QTextBrowser(self)
         self.body.setLineWrapMode(QTextBrowser.LineWrapMode.WidgetWidth)
         self.body.setPlainText(licence_text(path))
+        # The licence reads itself. It is a QTextBrowser, never a
+        # QPlainTextEdit, whose line-counted scrollbar would race the pace.
+        self.scroller = AutoScroller(self.body)
         layout.addWidget(self.body, 1)
         row = QHBoxLayout()
         row.addStretch()

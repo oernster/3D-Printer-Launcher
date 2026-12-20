@@ -18,7 +18,30 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from config import CONFIG_DIR_ENV_VAR
+from config import CONFIG_DIR_ENV_VAR, default_tools, save_tools_config
+
+
+@pytest.fixture(autouse=True)
+def delete_leftover_windows():
+    """Delete every top-level window a test leaves behind, once it ends.
+
+    A launcher window and its cards refer to each other, so only Python's
+    cycle collector frees them. Measured: two such windows freed that way in
+    one run end the process with an access violation, after every test has
+    passed. Deleting them through Qt while the application lives avoids it.
+    """
+
+    yield
+    widgets = sys.modules.get("PySide6.QtWidgets")
+    application = widgets.QApplication.instance() if widgets else None
+    if application is None:
+        return
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    for window in application.topLevelWidgets():
+        window.close()
+        window.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 
 
 @pytest.fixture
@@ -44,3 +67,10 @@ def qt_app():
     widgets = pytest.importorskip("PySide6.QtWidgets")
     app = widgets.QApplication.instance() or widgets.QApplication([])
     yield app
+
+
+@pytest.fixture
+def populated_config(config_dir):
+    """A throwaway configuration holding the shipped default tools."""
+    save_tools_config(default_tools())
+    return config_dir
