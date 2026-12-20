@@ -154,6 +154,41 @@
         .secondary { border: 1px solid var(--border); color: var(--text); }
         .secondary:hover { border-color: var(--accent); transform: translateY(-1px); }
 
+        /* Second only to Download: accent outline and accent text, so it cannot be missed. */
+        .feature-btn { border: 2px solid var(--accent); color: var(--accent); }
+        .feature-btn:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); transform: translateY(-1px); }
+
+        /* A whole-width panel after the screenshots that sends the reader to the features page. */
+        .features-callout {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 18px 28px;
+            max-width: 940px;
+            margin: 42px auto 0;
+            padding: 28px 32px;
+            text-align: left;
+            text-decoration: none;
+            color: var(--text);
+            background: var(--panel-2);
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        .features-callout:hover { transform: translateY(-2px); background: var(--panel); }
+        .features-callout h2 { margin: 0 0 6px; font-size: 26px; font-weight: 800; }
+        .features-callout p { margin: 0; color: var(--muted); max-width: 600px; }
+        .features-callout .callout-go {
+            flex: none;
+            padding: 12px 26px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--bg);
+            background: linear-gradient(90deg, var(--grad-a), var(--grad-b));
+        }
+
         /* The donate mark sits left of its label. Sized in em against the
            button's own type so the two stay in proportion; display: block drops
            the inline descender space under the artwork. The button is taller
@@ -478,7 +513,23 @@
 
         .nav-brand img { width: 28px; height: 28px; border-radius: 7px; }
 
-        .nav-links { display: flex; flex-wrap: wrap; gap: 20px; }
+        .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+
+        /* Features is the page most visitors want next, so it reads as a pill rather than text. */
+        .site-nav a.nav-feature {
+            color: var(--bg);
+            background: linear-gradient(90deg, var(--grad-a), var(--grad-b));
+            border-radius: 999px;
+            padding: 7px 18px;
+            font-size: 15px;
+            font-weight: 700;
+            transition: filter 0.15s ease, transform 0.15s ease;
+        }
+        .site-nav a.nav-feature:hover { color: var(--bg); filter: brightness(1.08); transform: translateY(-1px); }
+        .site-nav a.nav-feature[aria-current="page"] {
+            color: var(--bg);
+            box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+        }
 
         /* Pages other than Home have no hero, so they need less room above. */
         .container.page { padding-top: 40px; }
@@ -511,7 +562,7 @@ footer a { white-space: nowrap; }
         <span>PrintNexus</span>
     </a>
     <div class="nav-links">
-        <a href="features.html">Features</a>
+        <a class="nav-feature" href="features.html">Features</a>
         <a href="why.html">Why</a>
         <a href="download.html">Download</a>
         <a href="https://github.com/oernster/PrintNexus"><svg class="gh-mark" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" style="vertical-align:-0.15em;margin-right:0.4em"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a>
@@ -537,6 +588,7 @@ footer a { white-space: nowrap; }
 
         <div class="actions">
             <a class="primary" href="download.html">Download</a>
+            <a class="feature-btn" href="features.html">See all features</a>
             <a class="secondary" href="https://github.com/oernster/PrintNexus">View source</a>
         </div>
 
@@ -577,6 +629,15 @@ footer a { white-space: nowrap; }
                 <figcaption>The Voron dashboard as an OBS Browser Source over the printer's webcam: live temperatures, fan speed and print progress.</figcaption>
             </figure>
         </section>
+
+        <!-- Features callout -->
+        <a class="features-callout" href="features.html">
+            <div>
+                <h2>See everything PrintNexus does</h2>
+                <p>The launcher, the three bundled printer helpers and the OBS-ready dashboards, one by one.</p>
+            </div>
+            <span class="callout-go">Explore features</span>
+        </a>
 
         <!-- Support -->
         <section class="section" id="support" aria-labelledby="support-h">
