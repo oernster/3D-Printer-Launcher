@@ -2,11 +2,7 @@
 
 > **Commercial licences available.** PrintNexus is free and open source under the LGPL-3.0. If those terms do not suit what you are building, a commercial licence can be bought from me separately. It covers my own code; PySide6 (LGPL-3.0) and the other third-party libraries keep their own licences. See [commercial licensing](https://ernster.dev/commercial-licensing.html).
 
-<img width="1314" height="751" alt="{56F2392A-F4FB-4848-AA1E-2DFB0C938970}" src="https://github.com/user-attachments/assets/7c754947-c6b3-4b80-91bf-7af26788301f" />
-
-<img width="1014" height="651" alt="{DA949606-A2CB-435C-BF8C-0D1F7CAD39E2}" src="https://github.com/user-attachments/assets/33d097ca-4289-4d00-88c3-61ed2024ff70" />
-
-<img width="1213" height="916" alt="{4F17803B-67BC-4657-9C28-D8450556E20F}" src="https://github.com/user-attachments/assets/43a91c0e-568d-4ac2-86d6-d096feb4b492" />
+<img width="975" height="725" alt="The PrintNexus main window: a tray of picture buttons across the top, one card per tool below it with status badges and Start, Stop, Open log and Open folder buttons, a merged live log pane on the right and the donate button at the foot." src="docs/screenshot-launcher.png" />
 
 If you want to change which sensors are shown or set up a new dashboard for a
 different printer, see the setup guide at the repo root:
