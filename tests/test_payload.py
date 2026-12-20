@@ -88,6 +88,25 @@ class TestRuntimeBuild:
         }
         assert names == third_party - local - {"__future__"}
 
+    def test_async_views_ship_flask_with_its_async_extra(self, repo_root):
+        # Flask runs an async view only with asgiref, which the async extra
+        # brings; the import probe cannot see it missing, since flask itself
+        # still imports. Without it every page answers 500 once installed.
+        async_tools = [
+            relative
+            for relative in build_payload.tool_files(repo_root)
+            if relative.suffix == ".py"
+            and "flask" in imported_names(repo_root / relative)
+            and any(
+                isinstance(node, ast.AsyncFunctionDef)
+                for node in ast.walk(
+                    ast.parse((repo_root / relative).read_text(encoding="utf-8"))
+                )
+            )
+        ]
+        lines = buildinstaller.REQUIREMENTS.read_text(encoding="utf-8").lower()
+        assert not async_tools or "flask[async]" in lines.replace(" ", "")
+
     def test_the_package_matches_this_interpreter(self):
         assert sys.version.split()[0] in buildinstaller.embed_name()
 

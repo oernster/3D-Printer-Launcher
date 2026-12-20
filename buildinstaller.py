@@ -86,6 +86,7 @@ PTH_SUFFIX = "._pth"
 SITE_LINE = "import site"
 COMMENT = "#"
 PIN = "=="
+EXTRAS = "["
 DOWNLOAD_TIMEOUT_S = 120
 
 
@@ -153,12 +154,17 @@ def rewrite_pth(runtime: Path) -> Path:
 
 
 def import_names(requirements: Path) -> list[str]:
-    """The module each requirement is imported as: its name, in lower case."""
+    """The module each requirement is imported as: its name, in lower case.
+
+    An extra such as Flask[async] names what pip installs beside the package,
+    never what it is imported as, so it is dropped here.
+    """
     names = []
     for line in requirements.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if line and not line.startswith(COMMENT):
-            names.append(line.split(PIN, 1)[0].strip().lower())
+            name = line.split(PIN, 1)[0].split(EXTRAS, 1)[0]
+            names.append(name.strip().lower())
     return names
 
 
