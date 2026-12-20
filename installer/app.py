@@ -1,4 +1,4 @@
-"""The 3D Printer Launcher setup program.
+"""The PrintNexus setup program.
 
 The house shell: a header that never changes, a body showing one screen at a
 time and a footer of actions, with a rule between each. The body is centred

@@ -10,7 +10,10 @@ import contextlib
 import pathlib
 import tempfile
 
-LOG_NAME = "3d-printer-launcher-setup.log"
+from version import EXE_NAME
+
+# Named after the exe so the log is found under the name the user knows.
+LOG_NAME = f"{pathlib.PurePath(EXE_NAME).stem.lower()}-setup.log"
 
 
 class StepLog:

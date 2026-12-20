@@ -1,4 +1,4 @@
-"""Build the 3D Printer Launcher setup program with Nuitka.
+"""Build the PrintNexus setup program with Nuitka.
 
 Run from the repository root, after buildexe.py:
 
@@ -26,7 +26,7 @@ What it does, in order:
    private runtime and the tool folders, zipped under build/installer-stage.
 4. Compiles installer/app.py into one file carrying that payload, the icon,
    the header mark, the toggle artwork, the licence and VERSION.
-5. Moves the result to dist-installer/3D-Printer-Launcher-Setup.exe,
+5. Moves the result to dist-installer/PrintNexus-Setup.exe,
    retrying past the brief locks antivirus takes on a new executable.
 """
 

@@ -26,6 +26,7 @@ from update_check import (
     save_skipped_version,
     select_asset_url,
 )
+from version import EXE_NAME
 
 CURRENT = "2.1.0"
 
@@ -42,7 +43,7 @@ def release(
     version: str = "9.9.9", assets: tuple[ReleaseAsset, ...] | None = None
 ) -> ReleaseInfo:
     if assets is None:
-        assets = (ReleaseAsset("3D-Printer-Launcher.exe", "https://example.test/win"),)
+        assets = (ReleaseAsset(EXE_NAME, "https://example.test/win"),)
     return ReleaseInfo(
         version=version, page_url="https://example.test/rel", assets=assets
     )
@@ -83,7 +84,7 @@ def payload(**overrides: Any) -> bytes:
         "html_url": "https://example.test/rel",
         "assets": [
             {
-                "name": "3D-Printer-Launcher.exe",
+                "name": EXE_NAME,
                 "browser_download_url": "https://example.test/win",
             }
         ],
@@ -186,7 +187,7 @@ def test_adapter_happy_path_strips_v_and_targets_endpoint() -> None:
     assert result is not None
     assert result.version == "2.2.0"
     assert result.page_url == "https://example.test/rel"
-    assert result.assets[0].name == "3D-Printer-Launcher.exe"
+    assert result.assets[0].name == EXE_NAME
     assert opener.request is not None
     assert opener.request.full_url == RELEASES_LATEST_URL
     assert opener.request.get_header("Accept") == ACCEPT_HEADER

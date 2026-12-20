@@ -10,16 +10,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
-APP_NAME = "3D Printer Launcher"
+APP_NAME = "PrintNexus"
 
 # One line saying what it is: the exe's file description and the setup
 # program's header both read it.
 APP_DESCRIPTION = "Launcher for Klipper printer dashboards and helper tools"
 
-# The executable's file name. APP_NAME carries spaces, so the file name is its
-# own hyphenated constant rather than derived from it. The build names the exe
-# with it and the setup program finds, starts and closes the exe by it.
-EXE_NAME = "3D-Printer-Launcher.exe"
+# The executable's file name, its own constant so that a display name with
+# spaces could never leak into a file name. The build names the exe with it
+# and the setup program finds, starts and closes the exe by it.
+EXE_NAME = "PrintNexus.exe"
 
 # Who wrote it: the About box credits them, the setup program records them
 # as publisher and the build stamps them into the setup program.

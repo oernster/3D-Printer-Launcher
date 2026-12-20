@@ -21,9 +21,7 @@ from typing import Any
 
 from config import user_config_dir
 
-RELEASES_LATEST_URL = (
-    "https://api.github.com/repos/oernster/3D-Printer-Launcher/releases/latest"
-)
+RELEASES_LATEST_URL = "https://api.github.com/repos/oernster/PrintNexus/releases/latest"
 ACCEPT_HEADER = "application/vnd.github+json"
 REQUEST_TIMEOUT_SECONDS = 5.0
 
@@ -185,7 +183,7 @@ class UpdateService:
         self._platform_key = platform_key
 
     def check(self, skipped_version: str | None = None) -> UpdateStatus | None:
-        """Return the check's conclusion, or ``None`` when unreachable.
+        """Return the check's conclusion; ``None`` when unreachable.
 
         A release equal to ``skipped_version`` is reported as seen but not
         available, which is what keeps a skipped version from prompting
@@ -211,7 +209,7 @@ def _settings_path(config_dir: Path | None = None) -> Path:
 
 
 def load_skipped_version(config_dir: Path | None = None) -> str | None:
-    """Return the release version the user chose to skip, or ``None``."""
+    """Return the release version the user chose to skip; else ``None``."""
     path = _settings_path(config_dir)
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))

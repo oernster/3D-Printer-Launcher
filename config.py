@@ -10,11 +10,17 @@ from pathlib import Path
 
 from app_spec import BASE_DIR, AppSpec
 from moonraker import DEFAULT_API_PORT, build_query_url, split_query_url
+from version import APP_NAME
 
 logger = logging.getLogger(__name__)
 
 # Directory name used under the per-user configuration root.
-APP_DIR_NAME = "3D-Printer-Launcher"
+APP_DIR_NAME = APP_NAME
+
+# Names this application's configuration folder carried under earlier names.
+# A first run under the current name copies the printer list across from the
+# first of these that holds one, so a rename never costs anybody their setup.
+FORMER_APP_DIR_NAMES = ("3D-Printer-Launcher",)
 
 # The live configuration, written to a per-user location.
 CONFIG_FILENAME = "tools_config.json"
@@ -24,7 +30,7 @@ CONFIG_FILENAME = "tools_config.json"
 EXAMPLE_CONFIG_FILENAME = "tools_config.example.json"
 
 # Escape hatch for tests and for anyone who wants the config beside the app.
-CONFIG_DIR_ENV_VAR = "PRINTER_LAUNCHER_CONFIG_DIR"
+CONFIG_DIR_ENV_VAR = "PRINTNEXUS_CONFIG_DIR"
 
 DEFAULT_KIND = "normal"
 
@@ -81,18 +87,42 @@ def user_config_dir() -> Path:
     specification and falls back to ~/.config.
     """
 
+    override = _override_dir()
+    if override is not None:
+        return override
+    return _config_root() / APP_DIR_NAME
+
+
+def _override_dir() -> Path | None:
+    """The directory the environment names for the configuration; else None."""
+
     override = os.environ.get(CONFIG_DIR_ENV_VAR)
     if override and override.strip():
         return Path(override.strip())
+    return None
+
+
+def _config_root() -> Path:
+    """The per-user root every application's configuration folder sits in."""
 
     if sys.platform.startswith("win"):
         roaming = os.environ.get("APPDATA")
-        root = Path(roaming) if roaming else Path.home() / "AppData" / "Roaming"
-    else:
-        xdg = os.environ.get("XDG_CONFIG_HOME")
-        root = Path(xdg) if xdg else Path.home() / ".config"
+        return Path(roaming) if roaming else Path.home() / "AppData" / "Roaming"
+    xdg = os.environ.get("XDG_CONFIG_HOME")
+    return Path(xdg) if xdg else Path.home() / ".config"
 
-    return root / APP_DIR_NAME
+
+def former_config_paths() -> list[Path]:
+    """Where this configuration lived under the application's earlier names.
+
+    None when the environment names the directory outright: that location is
+    chosen on purpose, so nothing is carried into it from elsewhere.
+    """
+
+    if _override_dir() is not None:
+        return []
+    root = _config_root()
+    return [root / name / CONFIG_FILENAME for name in FORMER_APP_DIR_NAMES]
 
 
 def config_path() -> Path:
@@ -267,8 +297,9 @@ def save_tools_config(tools: list[ToolEntry]) -> None:
 def ensure_config_exists() -> Path:
     """Create the per-user config on first run and return its path.
 
-    The order of preference is: a configuration the user already had beside
-    the application (migrated once), then the tracked example template, then
+    The order of preference is: a configuration the user already had under
+    one of the application's earlier names, then one beside the application
+    (each copied once, never moved), then the tracked example template, then
     the built-in defaults.
     """
 
@@ -279,6 +310,7 @@ def ensure_config_exists() -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
 
     for source, reason in (
+        *((former, "carried over from") for former in former_config_paths()),
         (legacy_config_path(), "migrated from"),
         (example_config_path(), "created from"),
     ):

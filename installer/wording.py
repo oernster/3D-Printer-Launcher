@@ -125,7 +125,7 @@ REMOVED_SETTINGS_LEAD = "Your printer list and settings were removed as well."
 
 FAILED_HEADING = "Setup could not finish"
 FAILED_LEAD = "{error}. A step by step log is at {log}."
-NO_PAYLOAD = "The setup file does not contain the launcher's files"
+NO_PAYLOAD = f"The setup file does not contain {APP_NAME}'s files"
 
 # Said above the licence text. The setup program and the launcher are both
 # covered by the LGPL-3.0, so one text serves both and the note says so.

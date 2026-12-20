@@ -1,4 +1,4 @@
-"""The open source works 3D Printer Launcher is built with, for Help > About.
+"""The open source works PrintNexus is built with, for Help > About.
 
 The launcher itself loads only PySide6 on top of Python (measured by importing
 main.py and listing the third-party modules that load); the helper tools it

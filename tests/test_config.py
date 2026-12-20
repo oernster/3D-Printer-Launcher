@@ -204,6 +204,27 @@ class TestEnsureConfigExists:
         tools = load_tools_config()
         assert tools[0].moonraker_host == "old.local"
 
+    def test_a_config_under_a_former_name_is_carried_over(self, tmp_path, monkeypatch):
+        """A user of the renamed application keeps their printers."""
+
+        root = tmp_path / "roaming"
+        monkeypatch.delenv(config.CONFIG_DIR_ENV_VAR, raising=False)
+        monkeypatch.setenv("APPDATA", str(root))
+        monkeypatch.setenv("XDG_CONFIG_HOME", str(root))
+        former = root / config.FORMER_APP_DIR_NAMES[0] / config.CONFIG_FILENAME
+        former.parent.mkdir(parents=True)
+        payload = {"tools": [_valid_mapping(moonraker_host="former.local")]}
+        former.write_text(json.dumps(payload), encoding="utf-8")
+
+        ensure_config_exists()
+
+        assert config_path() == root / config.APP_DIR_NAME / config.CONFIG_FILENAME
+        assert load_tools_config()[0].moonraker_host == "former.local"
+        assert former.exists()
+
+    def test_a_named_directory_takes_nothing_from_a_former_name(self, config_dir):
+        assert config.former_config_paths() == []
+
 
 class TestDefaults:
     def test_no_default_names_a_printer(self):
