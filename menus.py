@@ -23,6 +23,7 @@ OPEN_CONFIGURATION_FOLDER = "Open Configuration Folder"
 MANAGE_PRINTERS = "Manage Printers / Tools"
 TOGGLE_THEME = "Light/Dark mode"
 VIEW_LICENCE = "View licence"
+HELP_GUIDE = "How it works"
 ABOUT = "About"
 
 
@@ -35,6 +36,7 @@ class MenuActions:
     manage_printers: Callable[[], None]
     toggle_theme: Callable[[], None]
     view_licence: Callable[[], None]
+    help_guide: Callable[[], None]
     about: Callable[[], None]
 
 
@@ -62,5 +64,6 @@ def build_menus(window: QMainWindow, actions: MenuActions) -> QMenu:
 
     about_menu = bar.addMenu(ABOUT_MENU)
     _add(about_menu, window, VIEW_LICENCE, actions.view_licence)
+    _add(about_menu, window, HELP_GUIDE, actions.help_guide)
     _add(about_menu, window, ABOUT, actions.about)
     return about_menu

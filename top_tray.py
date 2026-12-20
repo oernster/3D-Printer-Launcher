@@ -3,9 +3,9 @@
 Laid out the ClearBudget way: one band, every picture cropped to its artwork
 and painted at one height, groups divided by themed vertical rules. Left to
 right: the two folders; Manage, Start all and Stop all; the logs; then, pushed
-to the far right, the licence, the theme toggle and About.
+to the far right, the licence, the theme toggle, How it works and About.
 
-The six entries the menus also offer take their wording and their action from
+The seven entries the menus also offer take their wording and their action from
 the menus' own constants and `MenuActions`, so a menu entry and its tray button
 cannot say or do different things.
 """
@@ -30,6 +30,7 @@ STOP_ALL_ICON = "stop-all.png"
 OPEN_ALL_LOGS_ICON = "open-all-logs.png"
 CLEAR_LOG_ICON = "clear-log.png"
 LICENCE_ICON = LICENCE_IMAGE
+HELP_GUIDE_ICON = "help-guide.png"
 ABOUT_ICON = "help-about.png"
 
 START_ALL = "Start all"
@@ -104,11 +105,13 @@ class TopTray(QWidget):
         self.btn_theme.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_theme.clicked.connect(menu.toggle_theme)
         self.show_theme(theme)
+        self.btn_help_guide = button(HELP_GUIDE_ICON, menus.HELP_GUIDE, menu.help_guide)
         self.btn_about = button(ABOUT_ICON, menus.ABOUT, menu.about)
 
         # The work sits at the left; what is about the launcher itself (its
-        # licence, its look, About) is pushed to the far right by the stretch
-        # between the two. The gap sets it apart, so it needs no rule.
+        # licence, its look, its guide, About) is pushed to the far right by
+        # the stretch between the two. The gap sets it apart, so it needs no
+        # rule.
         left: tuple[QWidget, ...] = (
             self.btn_open_development_folder,
             self.btn_open_configuration_folder,
@@ -123,6 +126,7 @@ class TopTray(QWidget):
         right: tuple[QWidget, ...] = (
             self.btn_licence,
             self.btn_theme,
+            self.btn_help_guide,
             self.btn_about,
         )
         self._items = left + right

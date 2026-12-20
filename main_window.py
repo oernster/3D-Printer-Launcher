@@ -20,6 +20,7 @@ from app_spec import BASE_DIR, AppSpec
 from bottom_tray import BottomTray
 from config import config_path, enabled_specs
 from credits import OPEN_SOURCE_CREDITS
+from help_guide import HelpGuideDialog
 from licence_dialog import LicenceDialog
 from links import open_externally
 from manage_tools_dialog import ManageToolsDialog
@@ -36,9 +37,11 @@ from version import APP_NAME, AUTHOR, COPYRIGHT_YEAR, DONATE_URL, __version__
 DONATE_REFUSED = "Could not open a browser for the donation page"
 STATUS_MESSAGE_MS = 8000
 
-# About's height. Kept shorter than its text, so the credits read themselves
-# rather than the box growing to hold them all at once.
-ABOUT_HEIGHT_PX = 300
+# About's height, in lines of its text. Fewer than the credits run to, so they
+# read themselves rather than the box growing to hold them all at once. Counted
+# in lines rather than pixels: a fixed 300px held every line under one font
+# and overflowed only under a larger one.
+ABOUT_VISIBLE_LINES = 8
 
 # The licence the launcher ships beside itself; the line shown above it.
 LICENCE_FILENAME = "LICENSE"
@@ -83,6 +86,7 @@ class MainWindow(QMainWindow):
             manage_printers=self.open_manage_tools,
             toggle_theme=self.toggle_theme,
             view_licence=self.open_license,
+            help_guide=self.show_help_guide,
             about=self.show_about,
         )
 
@@ -97,6 +101,7 @@ class MainWindow(QMainWindow):
         # deleteLater would leave it there until the event loop next ran.
         reference = QPushButton(self)
         glyph_height = tray_glyph_height(reference)
+        self._glyph_height = glyph_height
         reference.setParent(None)
         self.top_tray = TopTray(
             TrayActions(
@@ -227,7 +232,7 @@ class MainWindow(QMainWindow):
             r.open_log()
 
     def open_dev_folder(self) -> None:
-        """Open the root 3Dprinterlauncher project folder."""
+        """Open the root PrintNexus project folder."""
 
         dev = BASE_DIR
         if dev.exists():
@@ -259,17 +264,24 @@ class MainWindow(QMainWindow):
         folder.mkdir(parents=True, exist_ok=True)
         QDesktopServices.openUrl(folder.as_uri())
 
+    def show_help_guide(self) -> None:
+        """Show what the window's pictures mean, with the tray's own pictures."""
+
+        HelpGuideDialog(self._glyph_height, self).exec()
+
     def show_about(self) -> None:
         """Show the version, where the configuration is kept and the credits."""
 
-        ReadingDialog(
+        about = ReadingDialog(
             f"About {APP_NAME}",
             f"Configuration: {config_path()}"
             f"\n\nOpen source credits:\n{OPEN_SOURCE_CREDITS}",
             f"{APP_NAME} {__version__}\nby {AUTHOR}\n© {AUTHOR} {COPYRIGHT_YEAR}",
-            ABOUT_HEIGHT_PX,
+            0,  # sized in lines just below, not in pixels
             self,
-        ).exec()
+        )
+        about.show_lines(ABOUT_VISIBLE_LINES)
+        about.exec()
 
     def open_manage_tools(self) -> None:
         """Open the Manage Tools dialog."""

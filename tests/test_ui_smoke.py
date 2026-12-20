@@ -101,7 +101,7 @@ class TestMenus:
                 [menus.OPEN_DEVELOPMENT_FOLDER, menus.OPEN_CONFIGURATION_FOLDER],
             ),
             (menus.SETTINGS_MENU, [menus.MANAGE_PRINTERS, menus.TOGGLE_THEME]),
-            (menus.ABOUT_MENU, [menus.VIEW_LICENCE, menus.ABOUT]),
+            (menus.ABOUT_MENU, [menus.VIEW_LICENCE, menus.HELP_GUIDE, menus.ABOUT]),
         ]
 
     def test_the_theme_entry_flips_the_theme_each_time(self, qt_app, populated_config):
@@ -130,7 +130,12 @@ class TestMenus:
             window, UpdateService(SilentSource(), "0.0.0", platform_key_for("win32"))
         )
         about = dict(_menu_layout(window))[menus.ABOUT_MENU]
-        assert about == [menus.VIEW_LICENCE, menus.ABOUT, MENU_ITEM_TEXT]
+        assert about == [
+            menus.VIEW_LICENCE,
+            menus.HELP_GUIDE,
+            menus.ABOUT,
+            MENU_ITEM_TEXT,
+        ]
         window.update_controller._recheck_timer.stop()
 
 

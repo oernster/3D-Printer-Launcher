@@ -8,7 +8,7 @@ repeats; a reader who scrolls, clicks or types takes over at once.
 
 from __future__ import annotations
 
-from PySide6.QtGui import QFontMetrics
+from PySide6.QtGui import QFontMetrics, QShowEvent
 from PySide6.QtWidgets import (
     QDialog,
     QHBoxLayout,
@@ -31,6 +31,7 @@ class ReadingDialog(QDialog):
         self, title: str, text: str, note: str, height_px: int, parent: QWidget
     ) -> None:
         super().__init__(parent)
+        self._visible_lines: int | None = None
         self.setWindowTitle(title)
         layout = QVBoxLayout(self)
         self.note = QLabel(note, self)
@@ -52,6 +53,29 @@ class ReadingDialog(QDialog):
         row.addWidget(close)
         layout.addLayout(row)
         self.resize(self._fitting_width(), height_px)
+
+    def show_lines(self, count: int) -> None:
+        """Size the box to show `count` lines of the text, in its own type.
+
+        A height in pixels holds a different number of lines under each font,
+        so a box meant to be shorter than its text is sized in lines instead.
+        Applied as the dialog appears: measured, the layout has not run before
+        then, so the text's box reads the same small height whatever the size.
+        """
+        self._visible_lines = count
+
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        if self._visible_lines is None:
+            return
+        document = self.body.document()
+        spacing = QFontMetrics(document.defaultFont()).lineSpacing()
+        wanted = self._visible_lines * spacing + SIDES * round(
+            document.documentMargin()
+        )
+        self.resize(
+            self.width(), self.height() + wanted - self.body.viewport().height()
+        )
 
     def _fitting_width(self) -> int:
         """As wide as the text's longest line and no wider.

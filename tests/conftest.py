@@ -42,6 +42,10 @@ def delete_leftover_windows():
         window.close()
         window.deleteLater()
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    # The setup program styles the whole application; left in place, its type
+    # leaks into every later test. Measured: an About that only overflowed
+    # under the setup program's larger type passed for that reason alone.
+    application.setStyleSheet("")
 
 
 @pytest.fixture

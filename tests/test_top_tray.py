@@ -46,6 +46,7 @@ TRAY_ORDER = (
     "Clear log",
     "View licence",
     "Switch to light mode",
+    "How it works",
     "About",
 )
 
@@ -78,7 +79,7 @@ class TestTopTray:
             if key.endswith("_ICON") and isinstance(value, str)
         ]
         names += list(THEME_IMAGES.values())
-        assert len(names) == 11
+        assert len(names) == 12
         for name in names:
             assert asset_path(name).is_file(), name
 
