@@ -2,7 +2,7 @@
 
 > **Commercial licences available.** PrintNexus is free and open source under the LGPL-3.0. If those terms do not suit what you are building, a commercial licence can be bought from me separately. It covers my own code; PySide6 (LGPL-3.0) and the other third-party libraries keep their own licences. See [commercial licensing](https://ernster.dev/commercial-licensing.html).
 
-<img width="975" height="725" alt="The PrintNexus main window: a tray of picture buttons across the top, one card per tool below it with status badges and Start, Stop, Open log and Open folder buttons, a merged live log pane on the right and the donate button at the foot." src="docs/screenshot-launcher.png" />
+<img width="975" height="725" alt="The PrintNexus main window: a tray of picture buttons across the top, one card per tool below it with status badges and Start, Stop, Open log and Open folder buttons, a merged live log pane on the right and the donate button at the foot." src="docs/screenshot-main.png" />
 
 PrintNexus, formerly 3D-Printer-Launcher, is a small Windows launcher for my
 3D-printer helper tools. One window starts each tool as its own process, shows
@@ -18,7 +18,7 @@ Printers are added and edited from the window, with no code.
 Here is the Voron dashboard on stream, an OBS Browser Source over the printer's
 webcam (setting that up is covered in [`OBS.md`](OBS.md)):
 
-<img width="975" height="734" alt="The Voron dashboard as an OBS overlay on the printer's webcam feed: the printer's name and Moonraker address, nine readings in a grid (extruder, heater bed, chamber, MCU, internals, NucBox, NH36, Cartographer and part cooling fan) and a print progress bar at 56.2%." src="docs/output.png" />
+<img width="975" height="734" alt="The Voron dashboard as an OBS overlay on the printer's webcam feed: the printer's name above its blurred network address, nine readings in a grid (extruder, heater bed, chamber, MCU, internals, NucBox, NH36, Cartographer and part cooling fan) and a print progress bar at 56.2%." src="docs/screenshot-overlay.png" />
 
 
 ## Who it is for and who it is not for
