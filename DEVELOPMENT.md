@@ -50,6 +50,10 @@ list of tools from the user's configuration:
 - Voron Temps: [`VoronTemps/app.py`](VoronTemps/app.py), with its Moonraker
   reading logic in [`VoronTemps/fetcher.py`](VoronTemps/fetcher.py)
 
+Each temperature dashboard also has its own README with background and
+one-off usage: [`qidi-temps/README.md`](qidi-temps/README.md) and
+[`VoronTemps/README.md`](VoronTemps/README.md).
+
 Each bundled tool runs as its own process and inserts the launcher root into
 `sys.path` before importing the shared modules. [`VoronTemps/app.py`](VoronTemps/app.py)
 also inserts its own folder, for its `fetcher` module: the private runtime's
@@ -395,7 +399,7 @@ For most cases you should prefer the UI:
 
 - Open **Settings → Manage Printers / Tools** or press the Manage button in
   the tray across the top of the window.
-- Edit the fields as described in the main [`README.md`](README.md).
+- Edit the fields as described in [`CONFIGURING.md`](CONFIGURING.md).
 - Press **Save changes**: the launcher reloads the config and rebuilds its
   `AppRunner` cards live.
 
