@@ -36,6 +36,51 @@ OUTPUT_FILENAME = EXE_NAME
 # Windows PE metadata wants four numeric components; VERSION carries three.
 PE_VERSION_COMPONENTS = 4
 
+# What Nuitka's PySide6 plugin bundles by default that neither this launcher
+# nor the setup program uses; both build with qt_trim_flags(). Everything is
+# left out with --noinclude-dlls, measured against Nuitka 4.1.3's compilation
+# report: --noinclude-qt-plugins left the families below in place. A plugin
+# left out still has its libraries collected, so those are named too.
+#
+# Neither program talks to the network through Qt or draws an SVG icon.
+UNUSED_QT_PLUGIN_FAMILIES = ("iconengines", "tls")
+QT_PLUGIN_FAMILY_DLLS = "PySide6/qt-plugins/{name}/*.dll"
+# Brought only by plugins left out here: qpdf brought qt6pdf and qt6network,
+# the SVG icon engine and image format qt6svg.
+UNUSED_QT_LIBRARIES = ("qt6pdf", "qt6network", "qt6svg")
+QT_LIBRARY_DLL = "{name}.dll"
+# PNG is built into QtGui, so it needs no plugin. qico is kept: the setup
+# program sets its window icon from filament.ico.
+UNUSED_IMAGE_FORMATS = (
+    "qgif",
+    "qicns",
+    "qjpeg",
+    "qpdf",
+    "qsvg",
+    "qtga",
+    "qtiff",
+    "qwbmp",
+    "qwebp",
+)
+# A Windows desktop program needs qwindows alone.
+UNUSED_PLATFORM_PLUGINS = ("qdirect2d", "qminimal", "qoffscreen")
+QT_PLUGIN_DLL = "PySide6/qt-plugins/*/{name}.dll"
+# PySide6/__init__.py imports QtNetwork only when a PySide6/openssl folder
+# exists (a compiled program never has one); it tolerates its absence.
+UNUSED_QT_MODULES = ("PySide6.QtNetwork",)
+
+
+def qt_trim_flags() -> list[str]:
+    """The Nuitka flags that leave the unused Qt pieces out of a build."""
+
+    patterns = [QT_PLUGIN_FAMILY_DLLS.format(name=n) for n in UNUSED_QT_PLUGIN_FAMILIES]
+    patterns += [QT_LIBRARY_DLL.format(name=n) for n in UNUSED_QT_LIBRARIES]
+    for name in (*UNUSED_IMAGE_FORMATS, *UNUSED_PLATFORM_PLUGINS):
+        patterns.append(QT_PLUGIN_DLL.format(name=name))
+    flags = [f"--noinclude-dlls={pattern}" for pattern in patterns]
+    flags += [f"--nofollow-import-to={module}" for module in UNUSED_QT_MODULES]
+    return flags
+
 
 def pe_version(version: str) -> str:
     """Pad a semantic version out to the four components Windows expects.
@@ -68,7 +113,7 @@ def build_command() -> list[str]:
         f"--file-description={APP_DESCRIPTION}",
         # The theme artwork, unpacked beside the modules that read it.
         f"--include-data-dir={ASSETS_DIR_NAME}={ASSETS_DIR_NAME}",
-        "--follow-imports",
+        *qt_trim_flags(),
         "--output-dir=dist",
         f"--output-filename={OUTPUT_FILENAME}",
         ENTRY_SCRIPT,

@@ -21,7 +21,9 @@ What it does, in order:
       is why VoronTemps/app.py adds its own folder itself.
    d. Installs requirements-tools.txt into Lib/site-packages with this
       interpreter's pip. The versions match, so pip picks matching wheels.
-   e. Proves the result: the runtime's own python.exe imports every library.
+   e. Removes what the tools never load: packages a library declares but
+      the tools never import, pip's console scripts and sqlite3.
+   f. Proves the result: the runtime's own python.exe imports every library.
 3. Stages the payload (installer/build_payload.py): the launcher exe, the
    private runtime and the tool folders, zipped under build/installer-stage.
 4. Compiles installer/app.py into one file carrying that payload, the icon,
@@ -44,7 +46,7 @@ import zipfile
 from pathlib import Path
 
 from app_spec import RUNTIME_PYTHON_NAME
-from buildexe import ICON_FILENAME, pe_version, require_nuitka
+from buildexe import ICON_FILENAME, pe_version, qt_trim_flags, require_nuitka
 from installer import build_payload
 from installer.paths import (
     DARK_MODE_ASSET,
@@ -88,6 +90,19 @@ COMMENT = "#"
 PIN = "=="
 EXTRAS = "["
 DOWNLOAD_TIMEOUT_S = 120
+
+# Installed because a library declares them, never loaded by the tools.
+# Measured by running a whole SSH session (login, command, reply) on the
+# runtime, the webcam tool's path: paramiko imports invoke only inside a
+# try and uses it only for an ssh_config "Match exec" rule, which the tool
+# never reads; pynacl's compiled module needs _cffi_backend, which stays,
+# never the cffi package nor pycparser behind it.
+UNUSED_PACKAGES = ("invoke", "pycparser", "cffi")
+DIST_INFO = "{name}-*.dist-info"
+# pip's console scripts: the launcher runs each tool as python.exe app.py.
+SCRIPTS_DIR = "bin"
+# Nothing the tools import reaches sqlite3; it is the largest such library.
+UNUSED_RUNTIME_FILES = ("_sqlite3.pyd", "sqlite3.dll")
 
 
 # ------------------------------------------------------------- the runtime
@@ -168,6 +183,25 @@ def import_names(requirements: Path) -> list[str]:
     return names
 
 
+def prune_runtime(runtime: Path) -> list[Path]:
+    """Remove what the tools never load from a built runtime; what went."""
+    site = runtime / SITE_PACKAGES
+    doomed = [site / SCRIPTS_DIR]
+    for name in UNUSED_PACKAGES:
+        doomed += [site / name, *site.glob(DIST_INFO.format(name=name))]
+    doomed += [runtime / name for name in UNUSED_RUNTIME_FILES]
+    removed = []
+    for path in doomed:
+        if path.is_dir():
+            shutil.rmtree(path)
+        elif path.is_file():
+            path.unlink()
+        else:
+            continue
+        removed.append(path)
+    return removed
+
+
 def build_runtime(embed_zip: Path | None) -> bool:
     """Unpack, extend and prove the private runtime; False when it cannot import."""
     archive = find_embed_zip(embed_zip)
@@ -193,7 +227,11 @@ def build_runtime(embed_zip: Path | None) -> bool:
     print("Running:", " ".join(install))
     # Built from constants in this file and this interpreter's own path.
     subprocess.check_call(install, cwd=ROOT)  # noqa: S603
+    for path in prune_runtime(RUNTIME_DIR):
+        print(f"Removed unused {path.relative_to(RUNTIME_DIR)}")
 
+    # Run after the pruning, so it also proves nothing removed was needed:
+    # importing paramiko loads pynacl and its compiled module with it.
     names = import_names(REQUIREMENTS)
     probe = [str(RUNTIME_DIR / RUNTIME_PYTHON_NAME), "-c", f"import {', '.join(names)}"]
     if subprocess.run(probe, check=False).returncode != 0:  # noqa: S603
@@ -230,6 +268,7 @@ def command(version: str) -> list[str]:
         "--onefile",
         "--assume-yes-for-downloads",
         "--enable-plugin=pyside6",
+        *qt_trim_flags(),
         f"--jobs={jobs()}",
         "--windows-console-mode=disable",
         f"--windows-icon-from-ico={ICON_FILENAME}",

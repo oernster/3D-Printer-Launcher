@@ -11,6 +11,7 @@ import sys
 import pytest
 from packaging.requirements import Requirement
 
+import buildexe
 import buildinstaller
 from app_spec import TOOL_DIR_NAMES
 from installer import build_payload
@@ -129,6 +130,30 @@ class TestRuntimeBuild:
         ]
         lines = buildinstaller.REQUIREMENTS.read_text(encoding="utf-8").lower()
         assert not async_tools or "flask[async]" in lines.replace(" ", "")
+
+    def test_pruning_removes_the_unused_and_keeps_the_rest(self, tmp_path):
+        site = tmp_path / buildinstaller.SITE_PACKAGES
+        kept = [site / "paramiko", site / "_cffi_backend.pyd", tmp_path / "python.exe"]
+        folders = [site / buildinstaller.SCRIPTS_DIR]
+        for name in buildinstaller.UNUSED_PACKAGES:
+            folders += [site / name, site / f"{name}-1.0.dist-info"]
+        files = [tmp_path / name for name in buildinstaller.UNUSED_RUNTIME_FILES]
+        for folder in folders:
+            folder.mkdir(parents=True)
+            (folder / "inside").write_text("x", encoding="utf-8")
+        for path in (*kept, *files):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("x", encoding="utf-8")
+        removed = buildinstaller.prune_runtime(tmp_path)
+        assert set(removed) == {*folders, *files}
+        assert not any(path.exists() for path in removed)
+        assert all(path.exists() for path in kept)
+        assert buildinstaller.prune_runtime(tmp_path) == []
+
+    def test_both_programs_leave_the_unused_qt_out(self):
+        trim = buildexe.qt_trim_flags()
+        for command in (buildexe.build_command(), buildinstaller.command("1.2.3")):
+            assert all(flag in command for flag in trim)
 
     def test_the_package_matches_this_interpreter(self):
         assert sys.version.split()[0] in buildinstaller.embed_name()

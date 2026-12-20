@@ -136,10 +136,12 @@ These instructions assume Windows 10/11 and PowerShell.
    `requirements.txt` pins every package of a working environment to an exact
    version, transitive dependencies included: `PySide6` for the launcher plus
    the tooling. It begins by including
-   [`requirements-tools.txt`](requirements-tools.txt), which names the four
-   libraries the helper tools import (`aiohttp`, `Flask`, `paramiko`,
-   `waitress`) and nothing else, because the setup build installs exactly that
-   file into the private runtime it ships (section 4.2).
+   [`requirements-tools.txt`](requirements-tools.txt), which names the
+   libraries the helper tools import (`aiohttp`, `Flask` with its `async`
+   extra, `paramiko`, `waitress`) plus `asgiref`, the package that extra
+   installs, pinned so the runtime matches the `venv`. It names nothing else,
+   because the setup build installs exactly that file into the private runtime
+   it ships (section 4.2).
    `requirements-dev.txt` names the verification tooling (`black`, `flake8`,
    `ruff`, `pytest`) described in section 1.2 plus `Nuitka` for packaging.
 
@@ -202,7 +204,13 @@ users download. The release is Windows only.
      (the sun and moon named once in [`styles.py`](styles.py), the donate
      mark in [`bottom_tray.py`](bottom_tray.py), the rest in
      [`top_tray.py`](top_tray.py))
-   - `--follow-imports`
+   - `qt_trim_flags()`: `--noinclude-dlls` patterns that leave out the Qt
+     plugins and libraries the PySide6 plugin bundles by default but nothing
+     here uses (every image format but ICO, the SVG icon engine, the TLS
+     backends, every platform but `qwindows`, plus `Qt6Pdf`, `Qt6Network` and
+     `Qt6Svg`), plus `--nofollow-import-to=PySide6.QtNetwork`. The setup
+     program builds with the same flags. Each is explained beside its constant
+     in [`buildexe.py`](buildexe.py).
    - `--output-dir=dist`
    - `--output-filename=PrintNexus.exe`
    - Entry script: [`main.py`](main.py)
@@ -230,8 +238,14 @@ tools, per user and without administrator rights.
       folder itself.
    4. Install [`requirements-tools.txt`](requirements-tools.txt) into
       `Lib\site-packages` with the build interpreter's own pip.
-   5. Prove the result: the runtime's `python.exe` must import all four
-      libraries, else the build stops.
+   5. Remove what the tools never load: `invoke`, `pycparser` and `cffi`
+      (installed because a library declares them), pip's console scripts in
+      `Lib\site-packages\bin` and `sqlite3`. The constants above
+      `prune_runtime()` in [`buildinstaller.py`](buildinstaller.py) give the
+      reason for each.
+   6. Prove the result: the runtime's `python.exe` must import every library
+      in `requirements-tools.txt`, else the build stops. It runs after the
+      removal, so it also proves nothing removed was needed.
 3. Stage the payload with
    [`installer/build_payload.py`](installer/build_payload.py): the launcher
    exe, the runtime, the tool folders, the shared modules the tools import from
