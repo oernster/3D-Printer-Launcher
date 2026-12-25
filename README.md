@@ -104,6 +104,7 @@ window; PrintNexus hands it to your browser and sends nothing itself.
 
 ## Licence
 
-PrintNexus is released under the [LGPL-3.0](LICENSE). A commercial
+PrintNexus is released under the [LGPL-3.0](LICENSE), which builds on the
+[GPL-3.0](LICENSE-GPL-3.0.txt). A commercial
 licence for my own code is also available: see
 [commercial licensing](https://ernster.dev/commercial-licensing.html).

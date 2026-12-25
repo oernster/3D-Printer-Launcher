@@ -34,6 +34,8 @@ STAGE_DIR = pathlib.PurePath("build", "installer-stage")
 MARK_ASSET = pathlib.PurePath("docs", "filament-256.png")
 ICON_ASSET = pathlib.PurePath("filament.ico")
 LICENCE_ASSET = pathlib.PurePath("LICENSE")
+# The GPL the licence builds on; the LGPL asks for both to travel together.
+GPL_ASSET = pathlib.PurePath("LICENSE-GPL-3.0.txt")
 # The launcher's own sun and moon, worn by the theme toggle.
 LIGHT_MODE_ASSET = pathlib.PurePath(ASSETS_DIR_NAME, LIGHT_MODE_IMAGE)
 DARK_MODE_ASSET = pathlib.PurePath(ASSETS_DIR_NAME, DARK_MODE_IMAGE)

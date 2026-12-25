@@ -249,7 +249,8 @@ tools, per user and without administrator rights.
 3. Stage the payload with
    [`installer/build_payload.py`](installer/build_payload.py): the launcher
    exe, the runtime, the tool folders, the shared modules the tools import from
-   the launcher root, `VERSION`, `LICENSE` and the configuration template,
+   the launcher root, `VERSION`, `LICENSE`, `LICENSE-GPL-3.0.txt` and the
+   configuration template,
    zipped under `build\installer-stage`. A tool folder's saved webcam password
    and logs are never shipped.
 4. Compile [`installer/app.py`](installer/app.py) into one file carrying that
@@ -334,7 +335,7 @@ venv/
    %LOCALAPPDATA%\Programs\PrintNexus\
      PrintNexus.exe
      moonraker.py, moonraker_client.py, webcam_credentials.py
-     VERSION, LICENSE, tools_config.example.json
+     VERSION, LICENSE, LICENSE-GPL-3.0.txt, tools_config.example.json
      qidi-temps\
      qidiwebcamdrestart\
      VoronTemps\

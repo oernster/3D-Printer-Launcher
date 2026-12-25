@@ -24,7 +24,7 @@ from collections.abc import Iterator
 from app_spec import RUNTIME_DIR_NAME, RUNTIME_PYTHON_NAME, TOOL_DIR_NAMES
 from config import EXAMPLE_CONFIG_FILENAME
 from installer.actions import kept
-from installer.paths import LICENCE_ASSET, PAYLOAD_ZIP, STAGE_DIR
+from installer.paths import GPL_ASSET, LICENCE_ASSET, PAYLOAD_ZIP, STAGE_DIR
 from version import APP_NAME, EXE_NAME, VERSION_FILENAME, read_version
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -38,8 +38,14 @@ MANIFEST = STAGE / "manifest.json"
 # tools and fails when one imports a root module missing from here).
 SHARED_MODULES = ("moonraker.py", "moonraker_client.py", "webcam_credentials.py")
 # Files the launcher reads beside itself: its version, the licence its About
-# box opens and the template a first run copies the configuration from.
-ROOT_FILES = (VERSION_FILENAME, str(LICENCE_ASSET), EXAMPLE_CONFIG_FILENAME)
+# box opens, the GPL that licence builds on and the template a first run copies
+# the configuration from.
+ROOT_FILES = (
+    VERSION_FILENAME,
+    str(LICENCE_ASSET),
+    str(GPL_ASSET),
+    EXAMPLE_CONFIG_FILENAME,
+)
 # Never shipped from a tool folder: bytecode and the folder's own git rules.
 SKIPPED_PARTS = ("__pycache__",)
 SKIPPED_PREFIX = "."

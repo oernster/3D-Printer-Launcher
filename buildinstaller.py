@@ -50,6 +50,7 @@ from buildexe import ICON_FILENAME, pe_version, qt_trim_flags, require_nuitka
 from installer import build_payload
 from installer.paths import (
     DARK_MODE_ASSET,
+    GPL_ASSET,
     ICON_ASSET,
     LICENCE_ASSET,
     LICENCE_IMAGE_ASSET,
@@ -69,6 +70,7 @@ DATA_FILES = (
     ICON_ASSET,
     MARK_ASSET,
     LICENCE_ASSET,
+    GPL_ASSET,
     LICENCE_IMAGE_ASSET,
     LIGHT_MODE_ASSET,
     DARK_MODE_ASSET,
